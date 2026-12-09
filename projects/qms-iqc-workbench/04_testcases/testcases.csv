@@ -1,0 +1,21 @@
+tc_id,fr_id,module,scenario_type,priority,title,preconditions,steps,expected_result,role_terminal,status
+TC-001,FR-001,收料报检,正向功能,P0,ERP收料单扫码建单生成唯一批次码并默认冻结,ERP已生成收料单REC-001(500张)且物料已维护,1.仓库员登录PDA扫描REC-001;2.核对数量并提交建单;3.查看生成批次状态与标签预览,生成唯一LOT号且status=PENDING_INSPECTION、is_stock_locked=true，写入审计日志,仓库收货员/PDA,Passed
+TC-002,FR-001,收料报检,边界并发,P0,同一ERP收料行重复推送或重复扫码幂等拦截(RULE-001),REC-001第1行已成功生成批次LOT-0001,1.再次调用API-101推送REC-001第1行;2.检查数据库批次记录数,返回409 Conflict或幂等原批次提示，数据库不产生重复待检单,仓库收货员/API,Passed
+TC-003,FR-001,收料报检,权限隔离,P0,采购单价敏感字段对检验员与仓库员自动脱敏,待检单包含unit_price=48.50,1.分别用iqc_zhang与wh_wang调用列表/详情API;2.再用qm_li查询对比,前两者响应中unit_price为null且界面不展示，qm_li可见明文48.50,IQC检验员/PC+API,Passed
+TC-004,FR-002,入库防错,正向功能,P0,仓管扫描合格与特采批次校验放行并过账,存在PASSED批次与MRB_CONCESSION批次各1个,1.仓管员在PDA扫描PASSED批次并确认入库;2.扫描MRB_CONCESSION批次查看提示并确认入库,PASSED绿灯放行并置erp_stockin_posted=true；特采批黄灯提示专区隔离并允许入库,仓库收货员/PDA,Passed
+TC-005,FR-002,入库防错,状态机校验,P0,仓管扫描待检或不合格冻结批次尝试入良品仓被强拦截(RULE-003),存在PENDING_INSPECTION及HOLD_REJECTED批次,1.仓管员扫描待检批与不合格批调用API-102入库校验;2.检查返回值与审计日志,服务端返回422阻断，终端红屏报警禁止入库，audit_logs记入STOCKIN_BLOCKED事件,仓库收货员/PDA,Passed
+TC-006,FR-003,SIP标准管理,正向功能,P0,发布新版SIP后新单自动加载新版且老单快照不受污染(RULE-004),物料MAT-ST-235B存在V1.2生效SIP且有1条在检单,1.SQE发布V1.3新版SIP;2.创建新待检单并领单;3.对比新老单据固化SIP版本,V1.2自动归档，新单固化V1.3，老单仍保留V1.2检验指标基准,SQE/PC,Passed
+TC-007,FR-003,SIP标准管理,边界并发,P0,SIP规格上下限倒挂或非法来料数量边界校验拦截,SQE已登录PC端,1.录入检验项LSL=1.60、USL=1.50并保存;2.对收料单传入received_qty=0或-10,系统阻断保存并明确返回422参数校验错误,SQE/PC,Passed
+TC-008,FR-004,IQC现场检验,正向功能,P0,工业平板扫码抽检自动计算AQL并合格放行(RULE-005),存在500件MAT-ST-235B待检批次(正常检验),1.检验员扫码调单核对自动算出的n=50、Ac=1、Re=2;2.录入规格内实测值并提交合格,系统自动判定PASSED，is_stock_locked变更为false，生成可打印绿色合格标签,IQC检验员/工业平板,Passed
+TC-009,FR-004,IQC现场检验,异常逆向,P0,超差或超AQL禁止检验员强改合格并强制拍照触发MRB(RULE-005),存在待检批次且n=50、Ac=1、Re=2,1.录入超USL尺寸值并尝试提交PASSED;2.未传照片尝试提交HOLD_REJECTED;3.上传不良照片后提交,步骤1返回422强阻断；步骤2提示必传照片；步骤3冻结批次并自动创建MRB单,IQC检验员/工业平板,Passed
+TC-010,FR-004,IQC现场检验,边界并发,P0,携带相同Idempotency-Key并发重复提交检验单防重(RULE-006),存在INSPECTING检验单,1.使用相同Idempotency-Key连续发送两次API-104提交请求,首次提交成功，第二次返回幂等结果或409，不重复生成MRB单或重复回写ERP,IQC检验员/API,Passed
+TC-011,FR-004,IQC现场检验,集成外设,P0,原料仓断网暂存本地草稿后联网幂等补传(EX-05),终端处于待检表单页,1.断开网络点击暂存草稿;2.恢复网络点击补传并检查服务端记录,补传成功，服务端落库is_offline_entry=true且保留现场实际检验时间,IQC检验员/工业平板,Passed
+TC-012,FR-005,MRB异常审理,正向功能,P0,工艺与生产会签齐备后品质经理终审特采放行,存在OPEN状态MRB单且原检验员为张三,1.工艺与生产委员分别提交线上会签;2.品质经理李四终审判定让步特采并填限用条件,批次状态变更为MRB_CONCESSION、is_stock_locked=false，写入完整审计日志,品质经理/PC,Passed
+TC-013,FR-005,MRB异常审理,权限隔离,P0,原检验员尝试终审自己提交的MRB单触发SoD拦截(RULE-007),张三提交不合格单触发MRB-001且会签已完成,1.使用张三账号尝试调用API-105执行终审;2.使用仓库员账号尝试终审,均返回403 Forbidden并记录SOD_BLOCKED安全审计日志，状态不变,IQC检验员/API,Passed
+TC-014,FR-005,MRB异常审理,状态机校验,P0,缺少工艺或生产必签会签时阻断品质经理执行特采终审,MRB-001仅工艺已签、生产未会签,1.品质经理李四点击终审让步特采,返回422 Unprocessable Entity提示必须完成工艺与生产全部会签,品质经理/PC,Passed
+TC-015,FR-005,MRB异常审理,异常逆向,P0,MRB挑拣返工拆批校验数量守恒并建立父子血缘(EX-01),原不合格批次LOT-002数量为300件,1.尝试拆分为260+30(和!=300);2.改为260待复检+40退货并提交,步骤1返回422拦截；步骤2生成LOT-002-A(PENDING_INSPECTION)与LOT-002-B(RETURNED)，parent_lot_no均指向LOT-002,品质经理/PC,Passed
+TC-016,FR-006,急放与反审核,异常逆向,P0,双签受控紧急放行挂起成品出货锁及补检不合格召回告警(EX-03),存在待检批次LOT-005,1.品质经理与生产总监双签紧急放行;2.留样补检提交不合格,步骤1置URGENT_RELEASED且fg_shipment_lock=true；步骤2保持成品出货锁并生成红色召回告警,品质经理+生产总监/PC,Passed
+TC-017,FR-006,急放与反审核,异常逆向,P0,反审核红冲校验下游ERP过账状态(RULE-008),批次A为PASSED未过账，批次B为PASSED且erp_stockin_posted=true,1.品质经理填写原因反审核批次A;2.尝试反审核批次B,批次A成功回退至INSPECTING并重锁；批次B返回422强阻断并记入审计日志,品质经理/PC,Passed
+TC-018,FR-007,追溯与审计,追溯审计,P0,按供方批号秒级反查全链路时间轴且审计日志只增不改(RULE-009),存在历经收料-MRB拆批-入库的完整批次,1.输入供应商批号查询API-107;2.检查时间轴、父子血缘与审计日志权限,3秒内返回完整生命周期与前后快照，系统不提供任何修改/删除audit_logs入口,品质经理/PC,Passed
+TC-019,FR-007,追溯与审计,权限隔离,P0,多工厂组织数据隔离拦截跨基地越权查询与操作,存在PLT-HD01单据与PLT-HN02账号,1.使用PLT-HN02账号查询PLT-HD01批次详情与追溯接口,列表为空且详情/写接口返回403 Forbidden，实现严格多工厂隔离,跨厂角色/API,Passed
+TC-020,FR-008,供应商质量看板,正向功能,P1,同一供应商物料连续5批内2批不合格触发加严抽检预警(RULE-010),SUP-0209的MAT-AL-380C已有1批初检不合格,1.再提交1批同组合初检不合格;2.查看看板预警并由SQE一键确认生效,看板自动弹出动态加严预警，确认后该物料AQL严格度切换为TIGHTENED,SQE/PC,Passed

@@ -1,0 +1,9 @@
+pain_id,br_id,fr_id,priority,fr_title,ui_id,tc_ids,code_module,verification_status,notes
+PAIN-01,BR-01,FR-001,P0,ERP收料同步、批次码生成与待检状态锁,UI-001,TC-001;TC-002;TC-003,05_app/service.py:scan_receipt,Automated-Passed,对应API-001/API-101，RULE-001/002
+PAIN-01,BR-01,FR-002,P0,仓管入库前批次状态扫码校验与防错拦截,UI-002,TC-004;TC-005,05_app/service.py:stockin_check,Automated-Passed,对应API-102，RULE-003
+PAIN-02,BR-02,FR-003,P0,物料检验规范(SIP)版本管理与AQL抽样方案配置,UI-003,TC-006;TC-007,05_app/service.py:publish_sip,Automated-Passed,对应API-103，RULE-004
+PAIN-02,BR-02,FR-004,P0,工业平板/PDA扫码抽检、实测录入、自动判定与状态标签打印,UI-004,TC-008;TC-009;TC-010;TC-011,05_app/service.py:submit_inspection,Automated-Passed,对应API-104，RULE-005/006
+PAIN-03,BR-03,FR-005,P0,不合格品自动隔离与MRB线上会签(特采/挑拣/退货/报废),UI-005,TC-012;TC-013;TC-014;TC-015,05_app/service.py:decide_mrb,Automated-Passed,对应API-105，RULE-007
+PAIN-03,BR-03,FR-006,P0,受控紧急放行(双签+成品出货锁)与特权反审核红冲,UI-005,TC-016;TC-017,05_app/service.py:reverse_order,Automated-Passed,对应API-106，RULE-008
+PAIN-04,BR-04,FR-007,P0,批次全链路正反向追溯档案与不可篡改审计日志,UI-006,TC-018;TC-019,05_app/service.py:trace_lots,Automated-Passed,对应API-107，RULE-009
+PAIN-05,BR-05,FR-008,P1,供应商来料合格率看板、缺陷帕累托与连续不合格加严预警,UI-007,TC-020,05_app/service.py:supplier_dashboard,Automated-Passed,对应API-108，RULE-010

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>来料质检 IQC 数字化工作台 — 全栈系统 (qms-iqc-workbench)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">IQC</div>
+      <div>
+        <div class="brand-title">华东一厂 · 来料质检 IQC 数字化工作台（全栈运行版）</div>
+        <div class="brand-sub mono">SQLite + REST API (/api/v1) · 实时服务端状态机与不可篡改审计</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-switch">
+        <button id="btn-mode-pc" class="mode-btn active" onclick="setTerminalMode('pc')">PC 管理后台</button>
+        <button id="btn-mode-pda" class="mode-btn" onclick="setTerminalMode('pda')">PDA / 平板现场模式</button>
+      </div>
+      <div class="ctrl-group">
+        <span>登录账号:</span>
+        <select id="user-select" onchange="switchUser(this.value)"></select>
+      </div>
+      <button class="btn-ghost-dark" onclick="refreshAll()">刷新数据</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="nav-section">收料与入库防错</div>
+      <button class="nav-item active" data-view="orders" onclick="navigate('orders')">
+        <span>来料待检任务台</span><span class="nav-badge" id="badge-pending">0</span>
+      </button>
+      <button class="nav-item" data-view="stockin" onclick="navigate('stockin')">
+        <span>入库扫码防错校验</span><span class="nav-badge">PDA</span>
+      </button>
+
+      <div class="nav-section">检验标准与现场执行</div>
+      <button class="nav-item" data-view="sips" onclick="navigate('sips')">
+        <span>SIP 规范与 AQL 方案</span><span class="nav-badge">SIP</span>
+      </button>
+      <button class="nav-item" data-view="inspect" onclick="navigate('inspect')">
+        <span>IQC 扫码抽检执行</span><span class="nav-badge warn" id="badge-inspect">0</span>
+      </button>
+
+      <div class="nav-section">异常审理与追溯合规</div>
+      <button class="nav-item" data-view="mrb" onclick="navigate('mrb')">
+        <span>MRB 评审 / 急放 / 红冲</span><span class="nav-badge danger" id="badge-mrb">0</span>
+      </button>
+      <button class="nav-item" data-view="trace" onclick="navigate('trace')">
+        <span>批次追溯与审计日志</span><span class="nav-badge">ISO</span>
+      </button>
+
+      <div class="nav-section">质量洞察</div>
+      <button class="nav-item" data-view="dashboard" onclick="navigate('dashboard')">
+        <span>供应商质量与加严看板</span><span class="nav-badge warn" id="badge-alerts">0</span>
+      </button>
+    </aside>
+
+    <main class="main-area">
+      <div class="pda-nav-strip">
+        <button class="pda-tab" data-pda="inspect" onclick="navigate('inspect')">1. IQC 扫码抽检</button>
+        <button class="pda-tab" data-pda="stockin" onclick="navigate('stockin')">2. 入库防错校验</button>
+        <button class="pda-tab" data-pda="orders" onclick="navigate('orders')">3. 待检收料队列</button>
+      </div>
+      <div id="view-root"></div>
+    </main>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

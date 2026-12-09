@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>来料质检 IQC 数字化工作台 — 高保真交互原型 (qms-iqc-workbench)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">IQC</div>
+      <div>
+        <div class="brand-title">华东一厂 · 来料质检 IQC 数字化工作台</div>
+        <div class="brand-sub mono">PLT-HD01 / WH-RAW-01 · 阶段原型 v0.1 (UI-001 ~ UI-007)</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-switch" title="切换 PC 管理后台与车间 PDA/工业平板现场模式">
+        <button id="btn-mode-pc" class="mode-btn active" onclick="setTerminalMode('pc')">PC 管理后台</button>
+        <button id="btn-mode-pda" class="mode-btn" onclick="setTerminalMode('pda')">PDA / 平板现场模式</button>
+      </div>
+
+      <div class="ctrl-group" title="切换角色实时体验 RBAC 按钮权限、SoD 拦截与采购单价脱敏">
+        <span>当前角色:</span>
+        <select id="role-select" onchange="switchRole(this.value)">
+          <option value="inspector">IQC 检验员（张三）</option>
+          <option value="warehouse">仓库收货员（王五）</option>
+          <option value="sqe">SQE / 品质主管（赵敏）</option>
+          <option value="mrb_member">MRB 会签委员（工艺/生产）</option>
+          <option value="qm" selected>品质经理（李四）</option>
+          <option value="it">IT 系统管理员（陈工）</option>
+        </select>
+      </div>
+
+      <button id="btn-prd-drawer" class="btn-ghost-dark" onclick="togglePrdDrawer()">
+        PRD 需求映射标注
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="nav-section">收料与入库防错</div>
+      <button class="nav-item active" data-view="ui-001" onclick="navigate('ui-001')">
+        <span>来料待检任务台</span>
+        <span class="nav-badge" id="badge-pending">0</span>
+      </button>
+      <button class="nav-item" data-view="ui-002" onclick="navigate('ui-002')">
+        <span>入库扫码防错校验</span>
+        <span class="nav-badge">PDA</span>
+      </button>
+
+      <div class="nav-section">检验标准与现场执行</div>
+      <button class="nav-item" data-view="ui-003" onclick="navigate('ui-003')">
+        <span>SIP 规范与 AQL 方案</span>
+        <span class="nav-badge">SIP</span>
+      </button>
+      <button class="nav-item" data-view="ui-004" onclick="navigate('ui-004')">
+        <span>IQC 扫码抽检执行</span>
+        <span class="nav-badge warn" id="badge-inspecting">0</span>
+      </button>
+
+      <div class="nav-section">异常审理与追溯合规</div>
+      <button class="nav-item" data-view="ui-005" onclick="navigate('ui-005')">
+        <span>MRB 评审 / 急放 / 红冲</span>
+        <span class="nav-badge danger" id="badge-mrb">0</span>
+      </button>
+      <button class="nav-item" data-view="ui-006" onclick="navigate('ui-006')">
+        <span>批次追溯与审计日志</span>
+        <span class="nav-badge">ISO</span>
+      </button>
+
+      <div class="nav-section">质量洞察</div>
+      <button class="nav-item" data-view="ui-007" onclick="navigate('ui-007')">
+        <span>供应商质量与加严看板</span>
+        <span class="nav-badge warn" id="badge-alerts">1</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div><strong>现场网络仿真（EX-05）</strong></div>
+        <div class="net-toggle">
+          <span id="net-status-label">在线（ERP 连通）</span>
+          <button class="btn btn-sm" onclick="toggleOffline()">切换弱网</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div id="offline-banner" class="offline-banner" style="display:none;">
+        <span>⚠ 当前模拟原料仓月台断网状态：现场检验录入将暂存为本地离线草稿，恢复联网后一键幂等补传（EX-05 / RULE-006）。</span>
+        <button class="btn btn-sm btn-warn" onclick="syncOfflineDrafts()">联网并补传草稿 (<span id="draft-count">0</span>)</button>
+      </div>
+
+      <div class="pda-nav-strip">
+        <button class="pda-tab" data-pda="ui-004" onclick="navigate('ui-004')">1. IQC 扫码抽检 (UI-004)</button>
+        <button class="pda-tab" data-pda="ui-002" onclick="navigate('ui-002')">2. 入库防错校验 (UI-002)</button>
+        <button class="pda-tab" data-pda="ui-001" onclick="navigate('ui-001')">3. 待检收料队列 (UI-001)</button>
+      </div>
+
+      <div id="view-root"></div>
+    </main>
+
+    <aside id="prd-drawer" class="prd-drawer hidden">
+      <h3>PRD 需求与规则映射</h3>
+      <div id="prd-drawer-content"></div>
+    </aside>
+  </div>
+
+  <!-- Generic Modal (Label Print / Reverse / Split / Urgent Release) -->
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

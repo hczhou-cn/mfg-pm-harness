@@ -1,0 +1,249 @@
+{
+  "schema_version": "1.0",
+  "project_slug": "qms-iqc-workbench",
+  "project_name": "来料质检 IQC 数字化工作台",
+  "domain": "QMS",
+  "owner": "PM",
+  "created_at": "2026-12-09T11:28:49+08:00",
+  "updated_at": "2026-12-09T13:02:30+08:00",
+  "current_stage": "05_app",
+  "target_stop_stage": "05_app",
+  "status": "completed",
+  "stages": {
+    "00_intake": {
+      "label": "需求采集与痛点结构化",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "00_intake.md"
+      ],
+      "gate_check": {
+        "stage": "00_intake",
+        "passed": true,
+        "checked_at": "2026-12-09T12:53:19+08:00",
+        "errors": [],
+        "warnings": [
+          "00_intake.md: 包含 11 处 [待确认/默认假设] 标记，请在评审卡中提示 PM 确认。"
+        ],
+        "metrics": {
+          "pain_count": 5
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM 确认通过 Stage 00，进入 01_brd",
+          "timestamp": "2026-12-09T11:37:53+08:00"
+        }
+      ]
+    },
+    "01_brd": {
+      "label": "商业需求文档 (BRD)",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "01_brd.md",
+        "rtm.csv"
+      ],
+      "gate_check": {
+        "stage": "01_brd",
+        "passed": true,
+        "checked_at": "2026-12-09T12:53:19+08:00",
+        "errors": [],
+        "warnings": [
+          "01_brd.md: 包含 7 处 [待确认/默认假设] 标记，请在评审卡中提示 PM 确认。"
+        ],
+        "metrics": {
+          "br_count": 5,
+          "rtm_br_covered": 5
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM 评审通过 01_brd，进入 02_prd",
+          "timestamp": "2026-12-09T11:40:48+08:00"
+        }
+      ]
+    },
+    "02_prd": {
+      "label": "产品需求文档 (PRD)",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "02_prd.md",
+        "rtm.csv"
+      ],
+      "gate_check": {
+        "stage": "02_prd",
+        "passed": true,
+        "checked_at": "2026-12-09T12:53:19+08:00",
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "fr_count": 8,
+          "rule_count": 10,
+          "br_to_fr_coverage": "5/5"
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM 评审通过 02_prd，进入 03_prototype",
+          "timestamp": "2026-12-09T12:32:45+08:00"
+        }
+      ]
+    },
+    "03_prototype": {
+      "label": "高保真交互原型",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "03_prototype/index.html",
+        "03_prototype/README.md"
+      ],
+      "gate_check": {
+        "stage": "03_prototype",
+        "passed": true,
+        "checked_at": "2026-12-09T12:53:19+08:00",
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "ui_count": 7,
+          "fr_to_ui_coverage": "8/8"
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM 验收通过 03_prototype，延长目标至 05_app，进入 04_testcases",
+          "timestamp": "2026-12-09T12:42:57+08:00"
+        }
+      ]
+    },
+    "04_testcases": {
+      "label": "测试用例与 UAT 验收清单",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "04_testcases/testcases.md",
+        "04_testcases/testcases.csv",
+        "04_testcases/uat_checklist.md"
+      ],
+      "gate_check": {
+        "stage": "04_testcases",
+        "passed": true,
+        "checked_at": "2026-12-09T12:53:19+08:00",
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "tc_count": 20,
+          "negative_tc_count": 10,
+          "fr_to_tc_coverage": "8/8"
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM 验收通过 04_testcases，进入 05_app 全栈实现",
+          "timestamp": "2026-12-09T12:49:10+08:00"
+        }
+      ]
+    },
+    "05_app": {
+      "label": "全栈软件实现与交付",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "05_app/README.md",
+        "05_app/WALKTHROUGH.md"
+      ],
+      "gate_check": {
+        "stage": "05_app",
+        "passed": true,
+        "checked_at": "2026-12-09T13:02:30+08:00",
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "app_code_files": 7,
+          "fr_verified": "8/8"
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "最终全栈产品验收通过，项目完结交付",
+          "timestamp": "2026-12-09T13:02:30+08:00"
+        }
+      ]
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-09T11:28:49+08:00",
+      "event": "project_initialized",
+      "stage": "00_intake",
+      "detail": "Initialized project '来料质检 IQC 数字化工作台' (QMS), target_stop_stage=03_prototype"
+    },
+    {
+      "timestamp": "2026-12-09T11:37:53+08:00",
+      "event": "stage_approved",
+      "stage": "00_intake",
+      "detail": "v1.0: PM 确认通过 Stage 00，进入 01_brd"
+    },
+    {
+      "timestamp": "2026-12-09T11:40:48+08:00",
+      "event": "stage_approved",
+      "stage": "01_brd",
+      "detail": "v1.0: PM 评审通过 01_brd，进入 02_prd"
+    },
+    {
+      "timestamp": "2026-12-09T12:32:45+08:00",
+      "event": "stage_approved",
+      "stage": "02_prd",
+      "detail": "v1.0: PM 评审通过 02_prd，进入 03_prototype"
+    },
+    {
+      "timestamp": "2026-12-09T12:42:57+08:00",
+      "event": "target_stop_updated",
+      "stage": "03_prototype",
+      "detail": "target_stop_stage: 03_prototype -> 05_app"
+    },
+    {
+      "timestamp": "2026-12-09T12:42:57+08:00",
+      "event": "stage_approved",
+      "stage": "03_prototype",
+      "detail": "v1.0: PM 验收通过 03_prototype，延长目标至 05_app，进入 04_testcases"
+    },
+    {
+      "timestamp": "2026-12-09T12:49:10+08:00",
+      "event": "stage_approved",
+      "stage": "04_testcases",
+      "detail": "v1.0: PM 验收通过 04_testcases，进入 05_app 全栈实现"
+    },
+    {
+      "timestamp": "2026-12-09T13:02:30+08:00",
+      "event": "stage_approved",
+      "stage": "05_app",
+      "detail": "v1.0: 最终全栈产品验收通过，项目完结交付"
+    },
+    {
+      "timestamp": "2026-12-09T13:02:30+08:00",
+      "event": "bundle_exported",
+      "stage": "05_app",
+      "detail": "Exported bundle up to 05_app: qms-iqc-workbench_bundle_05_app_20261209_130230.zip"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>整车制造生产一致性管控系统 (COP) — 高保真交互原型</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ==================== Global Top Navigation Bar ==================== -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-logo">COP</div>
+      <div class="brand-text">
+        <h1>整车生产一致性管控平台</h1>
+        <span>OEM Conformity of Production · 混线合规中枢</span>
+      </div>
+    </div>
+
+    <!-- Terminal Switcher -->
+    <div class="terminal-switcher" role="tablist" aria-label="作业终端切换">
+      <button class="term-btn active" data-mode="pc" onclick="switchTerminalMode('pc')">
+        🖥️ PC 管理中枢
+      </button>
+      <button class="term-btn" data-mode="hmi" onclick="switchTerminalMode('hmi')">
+        🏭 总装工位防错终端 (UI-009)
+      </button>
+      <button class="term-btn" data-mode="tablet" onclick="switchTerminalMode('tablet')">
+        📱 下线(EOL)工业平板 (UI-010/011)
+      </button>
+    </div>
+
+    <!-- Plant, RBAC Role & PRD Mapping Controls -->
+    <div class="topbar-controls">
+      <div class="topbar-select-group" title="多基地组织数据隔离切换">
+        <label for="plantSelect">基地</label>
+        <select id="plantSelect" class="topbar-select" onchange="onPlantChange(this.value)">
+          <option value="ALL">集团总览（全基地）</option>
+          <option value="P01" selected>一基地（燃油+新能源混线）</option>
+          <option value="P02">二基地（纯电新能源工厂）</option>
+        </select>
+      </div>
+
+      <div class="topbar-select-group" title="切换角色实时体验 RBAC 与职责分离(SoD)">
+        <label for="roleSelect">角色</label>
+        <select id="roleSelect" class="topbar-select" onchange="onRoleChange(this.value)">
+          <option value="R3">R3 基地质量总监/经理</option>
+          <option value="R1">R1 法规认证工程师</option>
+          <option value="R2">R2 BOM/ECN 工程师</option>
+          <option value="R4">R4 COP 质量工程师</option>
+          <option value="R5">R5 总装工位操作员</option>
+          <option value="R6">R6 下线核查员(EOL)</option>
+          <option value="R7">R7 合格证专员</option>
+          <option value="R8">R8 试验/SQE 专员</option>
+        </select>
+      </div>
+
+      <button id="prdDrawerBtn" class="prd-toggle-btn" onclick="togglePrdDrawer()">
+        📐 需求映射 / PRD 标注
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== Mode 1: PC Management Console ==================== -->
+  <div id="mode-pc" class="pc-shell">
+    <aside class="sidebar">
+      <div class="sidebar-section-label">合规全景与追溯</div>
+      <button class="nav-item active" data-view="dashboard" onclick="switchPcView('dashboard')">
+        <span class="nav-item-left">📊 合规驾驶舱与迎审包</span>
+        <span class="nav-badge" id="badge-dashboard">UI-001</span>
+      </button>
+
+      <div class="sidebar-section-label">法规基线与变更卡控</div>
+      <button class="nav-item" data-view="baselines" onclick="switchPcView('baselines')">
+        <span class="nav-item-left">📚 公告与配置基线库</span>
+        <span class="nav-badge" id="badge-baselines">4</span>
+      </button>
+      <button class="nav-item" data-view="ccc" onclick="switchPcView('ccc')">
+        <span class="nav-item-left">🛡️ 3C 证书与白名单/ECU</span>
+        <span class="nav-badge warn" id="badge-ccc">2</span>
+      </button>
+      <button class="nav-item" data-view="ecn" onclick="switchPcView('ecn')">
+        <span class="nav-item-left">🔀 ECN 变更前置评估</span>
+        <span class="nav-badge danger" id="badge-ecn">2</span>
+      </button>
+
+      <div class="sidebar-section-label">出厂门控与抽检围堵</div>
+      <button class="nav-item" data-view="certgate" onclick="switchPcView('certgate')">
+        <span class="nav-item-left">🪪 合格证四重校核台</span>
+        <span class="nav-badge danger" id="badge-certgate">2</span>
+      </button>
+      <button class="nav-item" data-view="coptest" onclick="switchPcView('coptest')">
+        <span class="nav-item-left">🧪 COP 周期抽检试验</span>
+        <span class="nav-badge warn" id="badge-coptest">2</span>
+      </button>
+      <button class="nav-item" data-view="containment" onclick="switchPcView('containment')">
+        <span class="nav-item-left">🚨 异常围堵与 8D 整改</span>
+        <span class="nav-badge danger" id="badge-containment">1</span>
+      </button>
+
+      <div class="sidebar-section-label">审计与系统集成</div>
+      <button class="nav-item" data-view="audit" onclick="switchPcView('audit')">
+        <span class="nav-item-left">🧾 审计日志与接口监控</span>
+        <span class="nav-badge" id="badge-audit">LIVE</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div><strong>项目标识：</strong><span class="mono">oem-cop-system</span></div>
+        <div><strong>原型版本：</strong><span class="mono">v0.1 (Stage 03)</span></div>
+        <div style="margin-top:4px; color:#60a5fa;">纯本地离线运行 · 零外部依赖</div>
+      </div>
+    </aside>
+
+    <main id="pc-main" class="main-workspace">
+      <!-- Rendered dynamically by app.js -->
+    </main>
+  </div>
+
+  <!-- ==================== Mode 2: Workshop HMI Terminal (UI-009) ==================== -->
+  <div id="mode-hmi" class="hmi-shell hidden">
+    <!-- Rendered dynamically by app.js -->
+  </div>
+
+  <!-- ==================== Mode 3: EOL Industrial Tablet (UI-010/011) ==================== -->
+  <div id="mode-tablet" class="tablet-shell hidden">
+    <!-- Rendered dynamically by app.js -->
+  </div>
+
+  <!-- ==================== Collapsible PRD Traceability Drawer ==================== -->
+  <aside id="prdDrawer" class="prd-drawer" aria-label="需求映射与PRD标注">
+    <div class="prd-drawer-header">
+      <div>
+        <strong style="font-size:14px; color:#fff;">📐 需求映射与 PRD 标注抽屉</strong>
+        <div style="font-size:11px; color:#94a3b8;">实时同步当前视图覆盖的 UI / FR / BR / RULE</div>
+      </div>
+      <button class="btn btn-sm" onclick="togglePrdDrawer()">关闭</button>
+    </div>
+    <div id="prdDrawerBody" class="prd-drawer-body">
+      <!-- Rendered dynamically by app.js -->
+    </div>
+  </aside>
+
+  <!-- ==================== Shared Modal Container ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modalBox" class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">弹窗标题</h3>
+        <button class="btn btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- ==================== Toast Notification Stack ==================== -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

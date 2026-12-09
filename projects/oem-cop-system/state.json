@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0",
+  "project_slug": "oem-cop-system",
+  "project_name": "整车制造生产一致性管控系统(COP)",
+  "domain": "QMS",
+  "owner": "PM",
+  "created_at": "2026-12-09T14:07:52+08:00",
+  "updated_at": "2026-12-09T15:24:48+08:00",
+  "current_stage": "03_prototype",
+  "target_stop_stage": "03_prototype",
+  "status": "parked",
+  "stages": {
+    "00_intake": {
+      "label": "需求采集与痛点结构化",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "00_intake.md"
+      ],
+      "gate_check": {
+        "stage": "00_intake",
+        "passed": true,
+        "checked_at": "2026-12-09T14:26:44+08:00",
+        "errors": [],
+        "warnings": [
+          "00_intake.md: 包含 5 处 [待确认/默认假设] 标记，请在评审卡中提示 PM 确认。"
+        ],
+        "metrics": {
+          "pain_count": 8
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM审批通过00_intake，沿用Q-01~Q-05默认假设进入01_brd",
+          "timestamp": "2026-12-09T14:26:44+08:00"
+        }
+      ]
+    },
+    "01_brd": {
+      "label": "商业需求文档 (BRD)",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "01_brd.md",
+        "rtm.csv"
+      ],
+      "gate_check": {
+        "stage": "01_brd",
+        "passed": true,
+        "checked_at": "2026-12-09T14:37:00+08:00",
+        "errors": [],
+        "warnings": [
+          "01_brd.md: 包含 7 处 [待确认/默认假设] 标记，请在评审卡中提示 PM 确认。"
+        ],
+        "metrics": {
+          "br_count": 8,
+          "rtm_br_covered": 8
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM审批通过01_brd，沿用B-01~B-04默认方案进入02_prd",
+          "timestamp": "2026-12-09T14:37:00+08:00"
+        }
+      ]
+    },
+    "02_prd": {
+      "label": "产品需求文档 (PRD)",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "02_prd.md",
+        "rtm.csv"
+      ],
+      "gate_check": {
+        "stage": "02_prd",
+        "passed": true,
+        "checked_at": "2026-12-09T14:57:32+08:00",
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "fr_count": 16,
+          "rule_count": 24,
+          "br_to_fr_coverage": "8/8"
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM审批通过02_prd，确认规则细节并进入03_prototype高保真交互原型构建",
+          "timestamp": "2026-12-09T14:57:32+08:00"
+        }
+      ]
+    },
+    "03_prototype": {
+      "label": "高保真交互原型",
+      "status": "approved",
+      "version": "v1.0",
+      "artifacts": [
+        "03_prototype/index.html",
+        "03_prototype/README.md"
+      ],
+      "gate_check": {
+        "stage": "03_prototype",
+        "passed": true,
+        "checked_at": "2026-12-09T15:24:44+08:00",
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "ui_count": 11,
+          "fr_to_ui_coverage": "16/16"
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM验收通过03_prototype高保真原型，按计划在03_prototype停靠并打包交付",
+          "timestamp": "2026-12-09T15:24:44+08:00"
+        }
+      ]
+    },
+    "04_testcases": {
+      "label": "测试用例与 UAT 验收清单",
+      "status": "pending",
+      "version": null,
+      "artifacts": [
+        "04_testcases/testcases.md",
+        "04_testcases/testcases.csv",
+        "04_testcases/uat_checklist.md"
+      ],
+      "gate_check": null,
+      "approvals": []
+    },
+    "05_app": {
+      "label": "全栈软件实现与交付",
+      "status": "pending",
+      "version": null,
+      "artifacts": [
+        "05_app/README.md",
+        "05_app/WALKTHROUGH.md"
+      ],
+      "gate_check": null,
+      "approvals": []
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-09T14:07:52+08:00",
+      "event": "project_initialized",
+      "stage": "00_intake",
+      "detail": "Initialized project '整车制造生产一致性管控系统(COP)' (QMS), target_stop_stage=03_prototype"
+    },
+    {
+      "timestamp": "2026-12-09T14:26:44+08:00",
+      "event": "stage_approved",
+      "stage": "00_intake",
+      "detail": "v1.0: PM审批通过00_intake，沿用Q-01~Q-05默认假设进入01_brd"
+    },
+    {
+      "timestamp": "2026-12-09T14:37:00+08:00",
+      "event": "stage_approved",
+      "stage": "01_brd",
+      "detail": "v1.0: PM审批通过01_brd，沿用B-01~B-04默认方案进入02_prd"
+    },
+    {
+      "timestamp": "2026-12-09T14:57:32+08:00",
+      "event": "stage_approved",
+      "stage": "02_prd",
+      "detail": "v1.0: PM审批通过02_prd，确认规则细节并进入03_prototype高保真交互原型构建"
+    },
+    {
+      "timestamp": "2026-12-09T15:24:44+08:00",
+      "event": "stage_approved",
+      "stage": "03_prototype",
+      "detail": "v1.0: PM验收通过03_prototype高保真原型，按计划在03_prototype停靠并打包交付"
+    },
+    {
+      "timestamp": "2026-12-09T15:24:48+08:00",
+      "event": "bundle_exported",
+      "stage": "03_prototype",
+      "detail": "Exported bundle up to 03_prototype: oem-cop-system_bundle_03_prototype_20261209_152448.zip"
+    }
+  ]
+}
