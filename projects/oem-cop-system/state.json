@@ -5,10 +5,10 @@
   "domain": "QMS",
   "owner": "PM",
   "created_at": "2026-12-09T14:07:52+08:00",
-  "updated_at": "2026-12-09T15:24:48+08:00",
-  "current_stage": "03_prototype",
-  "target_stop_stage": "03_prototype",
-  "status": "parked",
+  "updated_at": "2026-12-09T21:35:21+08:00",
+  "current_stage": "05_app",
+  "target_stop_stage": "05_app",
+  "status": "awaiting_review",
   "stages": {
     "00_intake": {
       "label": "需求采集与痛点结构化",
@@ -131,25 +131,54 @@
     },
     "04_testcases": {
       "label": "测试用例与 UAT 验收清单",
-      "status": "pending",
-      "version": null,
+      "status": "approved",
+      "version": "v1.0",
       "artifacts": [
         "04_testcases/testcases.md",
         "04_testcases/testcases.csv",
         "04_testcases/uat_checklist.md"
       ],
-      "gate_check": null,
-      "approvals": []
+      "gate_check": {
+        "stage": "04_testcases",
+        "passed": true,
+        "checked_at": "2026-12-09T21:26:41+08:00",
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "tc_count": 41,
+          "negative_tc_count": 21,
+          "fr_to_tc_coverage": "16/16"
+        }
+      },
+      "approvals": [
+        {
+          "version": "v1.0",
+          "decision": "approved",
+          "reviewer": "PM",
+          "comment": "PM显式授权连续推进04与05，04_testcases门控全量PASS(41条TC,16/16覆盖)并进入05_app全栈研发",
+          "timestamp": "2026-12-09T21:26:41+08:00"
+        }
+      ]
     },
     "05_app": {
       "label": "全栈软件实现与交付",
-      "status": "pending",
-      "version": null,
+      "status": "awaiting_approval",
+      "version": "v0.1",
       "artifacts": [
         "05_app/README.md",
         "05_app/WALKTHROUGH.md"
       ],
-      "gate_check": null,
+      "gate_check": {
+        "stage": "05_app",
+        "passed": true,
+        "checked_at": "2026-12-09T21:35:21+08:00",
+        "errors": [],
+        "warnings": [],
+        "metrics": {
+          "app_code_files": 10,
+          "fr_verified": "16/16"
+        }
+      },
       "approvals": []
     }
   },
@@ -189,6 +218,18 @@
       "event": "bundle_exported",
       "stage": "03_prototype",
       "detail": "Exported bundle up to 03_prototype: oem-cop-system_bundle_03_prototype_20261209_152448.zip"
+    },
+    {
+      "timestamp": "2026-12-09T21:24:03+08:00",
+      "event": "target_stop_updated",
+      "stage": "04_testcases",
+      "detail": "target_stop_stage: 03_prototype -> 05_app"
+    },
+    {
+      "timestamp": "2026-12-09T21:26:41+08:00",
+      "event": "stage_approved",
+      "stage": "04_testcases",
+      "detail": "v1.0: PM显式授权连续推进04与05，04_testcases门控全量PASS(41条TC,16/16覆盖)并进入05_app全栈研发"
     }
   ]
 }

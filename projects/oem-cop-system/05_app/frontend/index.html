@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>整车制造生产一致性管控系统 (COP) — 全栈可运行版</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-logo">COP</div>
+      <div class="brand-text">
+        <h1>整车生产一致性管控系统</h1>
+        <span>Live SQLite + REST API 全栈版 · 混线合规中枢</span>
+      </div>
+    </div>
+
+    <div class="terminal-switcher" role="tablist">
+      <button class="term-btn active" data-mode="pc" onclick="switchMode('pc')">🖥️ PC 管理中枢</button>
+      <button class="term-btn" data-mode="hmi" onclick="switchMode('hmi')">🏭 总装工位防错终端 (UI-009)</button>
+      <button class="term-btn" data-mode="tablet" onclick="switchMode('tablet')">📱 下线(EOL)工业平板 (UI-010/011)</button>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="topbar-select-group" title="切换真实登录账号（服务端签发 X-Auth-Token）">
+        <label for="userSelect">账号</label>
+        <select id="userSelect" class="topbar-select" onchange="loginAs(this.value)">
+          <option value="qm_director">R3 陈志强(一基地质量总监)</option>
+          <option value="grp_director">R3 周宏达(集团全基地)</option>
+          <option value="reg_admin">R1 张明远(法规认证)</option>
+          <option value="bom_eng">R2 李浩然(BOM/ECN)</option>
+          <option value="cop_eng">R4 王静(COP工程师)</option>
+          <option value="ga_operator">R5 刘伟(总装操作员)</option>
+          <option value="eol_insp">R6 赵磊(下线核查员)</option>
+          <option value="cert_clerk">R7 孙丽(合格证专员)</option>
+          <option value="lab_sqe">R8 周涛(试验/SQE)</option>
+          <option value="p02_qm">R3 林峰(二基地隔离账号)</option>
+        </select>
+      </div>
+      <span id="sessionBadge" class="pill pill-pass mono" style="font-size:11px;">API LIVE</span>
+    </div>
+  </header>
+
+  <div id="mode-pc" class="pc-shell">
+    <aside class="sidebar">
+      <div class="sidebar-section-label">合规全景与追溯</div>
+      <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+        <span class="nav-item-left">📊 合规驾驶舱与迎审包</span><span class="nav-badge">UI-001</span>
+      </button>
+
+      <div class="sidebar-section-label">法规基线与变更卡控</div>
+      <button class="nav-item" data-view="baselines" onclick="switchView('baselines')">
+        <span class="nav-item-left">📚 公告与配置基线库</span><span class="nav-badge">UI-002</span>
+      </button>
+      <button class="nav-item" data-view="ccc" onclick="switchView('ccc')">
+        <span class="nav-item-left">🛡️ 3C 证书与白名单/ECU</span><span class="nav-badge warn" id="navCccAlert">-</span>
+      </button>
+      <button class="nav-item" data-view="ecn" onclick="switchView('ecn')">
+        <span class="nav-item-left">🔀 ECN 变更前置评估</span><span class="nav-badge danger" id="navEcnOpen">-</span>
+      </button>
+
+      <div class="sidebar-section-label">出厂门控与抽检围堵</div>
+      <button class="nav-item" data-view="certgate" onclick="switchView('certgate')">
+        <span class="nav-item-left">🪪 合格证四重校核台</span><span class="nav-badge danger" id="navCertBlock">-</span>
+      </button>
+      <button class="nav-item" data-view="coptest" onclick="switchView('coptest')">
+        <span class="nav-item-left">🧪 COP 周期抽检试验</span><span class="nav-badge">UI-006</span>
+      </button>
+      <button class="nav-item" data-view="containment" onclick="switchView('containment')">
+        <span class="nav-item-left">🚨 异常围堵与 8D 整改</span><span class="nav-badge danger" id="nav8dOpen">-</span>
+      </button>
+
+      <div class="sidebar-section-label">审计与系统集成</div>
+      <button class="nav-item" data-view="audit" onclick="switchView('audit')">
+        <span class="nav-item-left">🧾 审计日志与 WMS 冻库</span><span class="nav-badge">LIVE</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div><strong>持久化：</strong><span class="mono">SQLite WAL</span></div>
+        <div><strong>服务状态：</strong><span style="color:#4ade80;">真实后端强校验</span></div>
+      </div>
+    </aside>
+    <main id="pc-main" class="main-workspace"></main>
+  </div>
+
+  <div id="mode-hmi" class="hmi-shell hidden"></div>
+  <div id="mode-tablet" class="tablet-shell hidden"></div>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modalBox" class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">操作</h3>
+        <button class="btn btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
