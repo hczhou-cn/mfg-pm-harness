@@ -1,34 +1,39 @@
 ---
 name: 00-intake-clarify
 description: >-
-  Stage 00 of mfg-pm-harness. Use when starting a new manufacturing B2B requirement
-  from raw pain points, meeting notes, spreadsheets, or verbal ideas to initialize
-  the project workspace, clarify critical factory context, and produce 00_intake.md.
+  Stage 00 of Harness v2.0. Use when starting a new project (manufacturing B2B,
+  general SaaS, AI-native, or indie MVP) from raw pain points, meeting notes,
+  spreadsheets, or existing docs to initialize/import the project workspace,
+  select pack & track, and produce 00_intake.md.
 ---
 
-# Stage 00 — 需求采集与制造业痛点结构化 (`00-intake-clarify`)
+# Stage 00 — 需求采集与痛点结构化 (`00-intake-clarify`)
 
-本阶段负责将 PM 输入的碎片化原始需求转化为结构化、可进入 BRD 的工厂业务需求基线 `00_intake.md`。
+本阶段负责将 PM 输入的碎片化原始需求转化为结构化需求基线 `00_intake.md`（若已有现成 PRD/需求表，则可直接调用 `import_project.py` 中途切入）。
 
 ## 触发前提与输入
 - 用户提供原始业务需求、现场痛点、会议纪要、历史表格或改造诉求。
-- 若项目目录尚未创建，必须先初始化项目。
+- 先判断适用领域包（`mfg-b2b` / `b2b-saas` / `ai-native` / `indie-mvp`）与赛道（`lite` / `standard` / `enterprise`），并读取对应的 `packs/<pack>/principles.md`。
 
 ## 执行步骤
 
-### 1. 初始化项目工作区（如尚未初始化）
-根据需求提炼英文短标识 `<slug>`（kebab-case，如 `mes-wip-tracking`）、中文名称、业务域与目标停靠阶段，运行：
+### 1. 初始化项目工作区（或存量导入）
+- **从 0 启动**：运行：
 ```bash
 python3 scripts/init_project.py \
   --slug <project-slug> \
   --name "<项目名称>" \
-  --domain <MES|QMS|WMS|EAM|APS|PLM|SRM|IIoT|General> \
-  --stop-at <00_intake|01_brd|02_prd|03_prototype|04_testcases|05_app>
+  --pack <mfg-b2b|b2b-saas|ai-native|indie-mvp> \
+  --track <lite|standard|enterprise> \
+  --domain <业务域标签> \
+  --stack <python-sqlite|fastapi-react|nextjs-supabase> \
+  --stop-at <目标停靠阶段>
 ```
-> 若 PM 未指明停靠阶段，默认 `--stop-at 05_app`，并在评审卡中提醒 PM 可随时在任意阶段停靠打包。
+- **已有现成 PRD / 需求 CSV / 存量代码**：改用 `scripts/import_project.py` 自动抽取 `rtm.csv` 并直接切入目标阶段，跳过重复编写 `00_intake.md`。
+> 若 PM 未指明赛道，按所选 Pack 默认赛道执行（`mfg-b2b` 默认 `enterprise`，`b2b-saas`/`ai-native` 默认 `standard`，`indie-mvp` 默认 `lite`）。
 
-### 2. 制造业现场六维诊断（轻量提问原则）
-快速审视原始输入是否覆盖以下 6 个核心维度：
+### 2. 六维诊断（按所选 Pack 原则适配）
+结合 `packs/<pack>/principles.md` 快速审视原始输入是否覆盖以下 6 个核心维度（`lite` 赛道可用一页纸精简完成，并直接将 P0 功能 `FR-001...` 写入 `00_intake.md` 与 `rtm.csv`）：
 1. **制造模式与物理流**：离散/流程/多品种小批量？核心单据与物料如何流转？
 2. **组织与端侧角色**：涉及哪些车间/部门/角色？各自在 PC 后台还是 PDA/工位平板操作？
 3. **痛点现状与替代手段**：现在怎么靠 Excel/微信/纸质流转卡硬扛？卡点与损耗在哪里？

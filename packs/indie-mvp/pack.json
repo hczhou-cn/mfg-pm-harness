@@ -1,0 +1,46 @@
+{
+  "pack_id": "indie-mvp",
+  "name": "一人公司 / 独立产品极速 MVP (Indie / C-End MVP)",
+  "description": "面向一人公司独立开发者、Micro-SaaS、效率工具与 C 端验证型产品的轻量化极速交付规范。",
+  "default_domain": "MicroSaaS",
+  "valid_domains": ["MicroSaaS", "Productivity", "Creator", "Consumer", "Extension", "Tool", "General"],
+  "default_track": "lite",
+  "default_stack": "nextjs-supabase",
+  "principles_file": "packs/indie-mvp/principles.md",
+  "require_negative_testcases": false,
+  "require_mermaid_in_prd": false,
+  "stage_required_headings": {
+    "00_intake": [
+      ["背景", "场景", "价值"],
+      ["用户", "角色", "受众"],
+      ["痛点", "问题"],
+      ["目标", "范围", "MVP", "边界"],
+      ["约束", "技术", "依赖"],
+      ["假设", "待确认"]
+    ],
+    "01_brd": [
+      ["摘要", "背景", "愿景"],
+      ["痛点", "现状"],
+      ["商业目标", "指标", "变现", "定价"],
+      ["范围", "边界"],
+      ["用户", "受众", "增长"],
+      ["风险", "合规"],
+      ["里程碑", "上线", "规划"]
+    ],
+    "02_prd": [
+      ["概述", "定位", "总览"],
+      ["用户", "角色"],
+      ["流程", "路径", "交互"],
+      ["功能需求"],
+      ["数据", "字段", "存储"],
+      ["异常", "边界", "空状态"],
+      ["接口", "集成", "第三方"],
+      ["上线", "指标", "性能", "非功能"]
+    ]
+  },
+  "estimation_profile": {
+    "P0": {"design": 0.25, "dev": 1.0, "qa": 0.25},
+    "P1": {"design": 0.25, "dev": 0.75, "qa": 0.25},
+    "P2": {"design": 0.25, "dev": 0.5, "qa": 0.25}
+  }
+}

@@ -1,17 +1,17 @@
 ---
 name: 01-brd-author
 description: >-
-  Stage 01 of mfg-pm-harness. Use after 00_intake is approved to author a
-  manufacturing B2B Business Requirements Document (01_brd.md) covering pain
-  quantification, ROI, organizational scope, compliance, and risk, and seed rtm.csv.
+  Stage 01 of Harness v2.0. Use in enterprise track after 00_intake is approved
+  to author a domain-aligned Business Requirements Document (01_brd.md) covering
+  pain quantification, ROI, scope, compliance, and risk, and seed rtm.csv.
 ---
 
 # Stage 01 — 商业需求文档编写 (`01-brd-author`)
 
-本阶段面向工厂管理层、业务负责人、IT 部门与立项评审会，将 `00_intake.md` 转化为论证严密、边界清晰、可量化评估的商业需求文档 `01_brd.md`，并建立 `rtm.csv` 的首层追溯链路（`PAIN-XX -> BR-XX`）。
+本阶段面向管理层、业务负责人、IT 部门与立项评审会（`enterprise` 赛道激活；`lite`/`standard` 赛道默认跳过），将 `00_intake.md` 转化为论证严密、边界清晰、可量化评估的商业需求文档 `01_brd.md`，并建立 `rtm.csv` 的首层追溯链路（`PAIN-XX -> BR-XX`）。
 
 ## 触发前提与输入
-- 读取 `projects/<slug>/state.json` 确认 `00_intake` 已通过（或 PM 明确授权进入 `01_brd`）。
+- 读取 `projects/<slug>/state.json` 确认 `00_intake` 已通过，并按 `state.json` 中的 `pack` 加载 `packs/<pack>/principles.md`。
 - 完整阅读 `projects/<slug>/00_intake.md` 与 `templates/brd_template.md`。
 
 ## 执行步骤

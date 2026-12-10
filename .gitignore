@@ -23,8 +23,9 @@ ENV/
 *.sqlite3
 *.log
 
-# Harness exported delivery bundles (reproducible via scripts/export_bundle.py)
+# Harness exported delivery bundles & generated dashboard (reproducible via scripts)
 projects/*/exports/
+projects/dashboard.html
 
 # Editors & IDEs
 .vscode/

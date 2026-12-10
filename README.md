@@ -1,15 +1,25 @@
-# mfg-pm-harness — 制造业 B 端产品经理工程化 Agent Harness
+# mfg-pm-harness v2.0 — 通用产品工程化交付 Agent Harness（制造业增强版）
 
-`mfg-pm-harness` 是一套面向 **制造业 B 端产品经理（MES / QMS / WMS / APS / EAM / PLM / SRM / IIoT / EHS）** 的端到端软件工程流水线框架。它将碎片化业务痛点通过标准化 **6 阶段 Stage-Gate 流水线** 依次转化为 **Intake → BRD → PRD → 高保真可交互原型 → 测试用例与 UAT 清单 → 可运行全栈软件产品**，并支持**任意阶段停靠打包交付**与**随时恢复推进**。
+`mfg-pm-harness` 是一套面向 **产品经理、B 端解决方案架构师与一人公司独立开发者** 的端到端软件工程交付框架。v2.0 升级为 **「通用核心引擎 + 可插拔领域包（Domain Packs）+ 三档弹性赛道（Tracks）+ 技术栈预设（Stacks）」** 架构，既完整保留制造业 B 端（MES / QMS / WMS / COP 等）的强合规深度，又能一键泛化到通用 B2B SaaS、AI 原生应用与极速独立产品 MVP。
 
 ---
 
-## 核心特性
+## 核心能力（v2.0）
 
-- **按需加载的模块化 Skills（`.agent/skills/`）**：每个阶段独立封装为 Antigravity Skill，遵循渐进式披露，避免单次上下文膨胀。
-- **制造业 B 端领域内核（`AGENTS.md` + `templates/`）**：内建三流合一、多级工厂组织模型、批次全链路追溯、异常与逆向流（退料/返工/MRB特采/报废/反审核红冲）、RBAC+数据权限+审计留痕、PC 与 PDA/工位平板端侧适配。
-- **端到端需求追溯闭环（`rtm.csv` + `gate_check.py`）**：自动校验 `PAIN-XX → BR-XX → FR-XXX → UI-XXX → TC-XXX → 代码模块` 链路完整度，拦截空占位符、缺失章节与未覆盖的 P0 需求。
-- **任意阶段自由停靠与一键打包（`export_bundle.py`）**：可随时在 BRD（立项）、PRD（外包/估工）、高保真原型（车间走查）、测试用例（QA/UAT）或最终成品任意节点停靠，自动产出 `delivery_summary.md`、离线可浏览 `index.html` 交付门户页及 `.zip` 压缩包。
+- **可插拔领域包（`packs/`）**：核心引擎与行业规范解耦，开箱内置 4 套领域包，按项目自动加载设计铁律、门控章节与工时系数：
+  - `mfg-b2b`：制造业 B 端（三流合一、工厂多级组织、批次追溯、异常逆向流、PC/PDA 端侧适配）
+  - `b2b-saas`：通用 B 端与多租户 SaaS（组织隔离、RBAC/审计、批量导入导出、Webhook/OpenAPI）
+  - `ai-native`：AI 原生与 Agent 产品（确定性分层、Golden Eval 基准、HITL 人机接管、成本与延迟约束）
+  - `indie-mvp`：一人公司 / 独立产品极速 MVP（Core Aha 闭环、空状态引导、零包袱速发）
+- **三档弹性赛道（`--track`）**：轻重皆宜，避免小项目写重文档：
+  - `lite`：`00_intake → 03_prototype → 05_app`（一页纸立项，极速出原型和代码）
+  - `standard`：`00_intake → 02_prd → 03_prototype → 05_app`（常规 B 端与售前高频）
+  - `enterprise`：`00_intake → 01_brd → 02_prd → 03_prototype → 04_testcases → 05_app`（强合规企业级全闭环）
+- **存量文档 / 代码中途切入（`import_project.py`）**：丢进已有 PRD、需求 CSV 或老项目代码目录，自动抽取 `PAIN/BR/FR` 预填 `rtm.csv`，直接从中间阶段开干。
+- **变更影响分析与受控迭代（`impact.py`）**：输入任意 `BR/FR/UI/TC` 或关键词，自动扫描 `rtm.csv` 与全仓库文档/源码引用，一键生成 `changes/CR-XXX.md` 变更单。
+- **任意阶段停靠打包 + 商务工时报价导出（`export_bundle.py`）**：生成 `delivery_summary.md`、离线门户 `index.html`、Excel 兼容工时报价表 `effort_estimate.csv`、PPT/标书大纲 `proposal_outline.md` 及 `.zip` 压缩包。
+- **多项目组合总览面板（`dashboard.py`）**：一条命令掌握所有并行项目的领域、赛道、进度、RTM 覆盖率与下一步动作，支持导出可视化 `projects/dashboard.html`。
+- **`05_app` 技术栈预设（`stacks/`）**：内置 `python-sqlite`（零依赖单机/工厂内网）、`fastapi-react`（标准企业前后端分离）与 `nextjs-supabase`（独立 SaaS / AI 云端速发）。
 
 ---
 
@@ -17,76 +27,90 @@
 
 ```text
 mfg-pm-harness/
-├── AGENTS.md                        # 总控协议：制造业原则、状态机、Stage-Gate 协作规范
+├── AGENTS.md                        # v2.0 总控协议（Core + Packs + Tracks + Stage-Gate）
+├── packs/                           # 可插拔领域包（pack.json + principles.md）
+│   ├── mfg-b2b/                     # 制造业 B 端（默认向后兼容 v1.0）
+│   ├── b2b-saas/                    # 通用 B 端与商业 SaaS
+│   ├── ai-native/                   # AI 原生应用与 Agent
+│   └── indie-mvp/                   # 一人公司 / 独立产品极速 MVP
+├── stacks/                          # 05_app 技术栈预设规范
+│   ├── python-sqlite.md
+│   ├── fastapi-react.md
+│   └── nextjs-supabase.md
 ├── .agent/skills/                   # 6 个阶段独立 Skill（按需加载）
-│   ├── 00-intake-clarify/SKILL.md
-│   ├── 01-brd-author/SKILL.md
-│   ├── 02-prd-author/SKILL.md
-│   ├── 03-prototype-builder/SKILL.md
-│   ├── 04-testcase-designer/SKILL.md
-│   └── 05-fullstack-dev/SKILL.md
-├── templates/                       # 制造业 B 端标准化文档与矩阵模板
-│   ├── intake_template.md
-│   ├── brd_template.md
-│   ├── prd_template.md
-│   ├── rtm_template.csv
-│   └── testcase_template.csv
-├── scripts/                         # 零外部依赖 Python 3.9+ 自动化工具
-│   ├── init_project.py              # 初始化新需求目录与 state.json
-│   ├── gate_check.py                # 阶段质量自检、RTM 闭环校验与审批状态流转
-│   └── export_bundle.py             # 按停靠阶段打包交付物（含索引页与 zip）
-└── projects/                        # 业务需求孵化区（每个需求独立子目录）
+├── templates/                       # 文档与矩阵模板（含 Lite 一页纸模板）
+├── scripts/                         # 零外部依赖 Python 3.9+ 自动化工具集
+│   ├── harness_core.py              # 共享内核（Pack/Track/Stack/RTM）
+│   ├── init_project.py              # 初始化新项目（支持 --list-presets）
+│   ├── import_project.py            # 存量 PRD/CSV/代码中途切入导入
+│   ├── gate_check.py                # 按 Pack & Track 的门控自检与状态流转
+│   ├── impact.py                    # RTM 变更影响分析与 CR 生成器
+│   ├── export_bundle.py             # 阶段打包、工时报价 CSV 与汇报大纲导出
+│   ├── dashboard.py                 # 多项目总览面板（CLI / JSON / HTML）
+│   └── test_harness.py              # Harness 自身端到端自动化回归测试
+└── projects/                        # 业务项目孵化区（每个项目独立子目录）
 ```
 
 ---
 
 ## 快速上手
 
-### 1. 直接对 Agent 发起新需求（推荐）
-在工作区中直接描述你的制造业现场痛点并指明期望停靠阶段，例如：
-> “我们冲压和机加车间的来料 IQC 检验还在用纸质单据+Excel汇总，导致不合格批次常误流入产线、客诉追溯要翻半天档案。请启动一个新项目 `qms-iqc-workbench`，先做到 `03_prototype` 高保真原型停下来给品质经理和车间主管评审。”
+### 1. 直接对 Agent 描述需求（推荐）
+在工作区中直接告诉 Agent 你的想法、行业类型和期望节奏，例如：
+- **制造业重型交付**：“启动 `qms-iqc-workbench`，用 `mfg-b2b` + `enterprise` 做到 `03_prototype` 给车间评审。”
+- **一人公司极速 MVP**：“我要做一个给独立开发者用的发票自动归类小工具，用 `indie-mvp` + `lite` 赛道，直接走 `nextjs-supabase` 跑通。”
+- **存量 PRD 中途切入**：“这是客户发来的 `crm_prd.md`，用 `b2b-saas` 导入并直接从 `03_prototype` 开始做演示原型。”
 
-Agent 会自动执行 `init_project.py` → 逐阶段按需加载 Skill → 跑通 `gate_check.py` → 输出简洁《阶段评审摘要卡》等待你拍板。
-
-### 2. 手动 CLI 命令速查
+### 2. CLI 命令速查
 ```bash
-# 初始化项目（设定停靠于高保真原型阶段）
+# 查看全部内置领域包、赛道与技术栈预设
+python3 scripts/init_project.py --list-presets
+
+# 1) 初始化一个 AI 原生标准项目
 python3 scripts/init_project.py \
-  --slug qms-iqc-workbench \
-  --name "来料质检 IQC 工作台" \
-  --domain QMS \
-  --stop-at 03_prototype
+  --slug ai-kb-copilot --name "企业知识库 Copilot" \
+  --pack ai-native --track standard --stack nextjs-supabase --stop-at 03_prototype
 
-# 执行阶段门控质量自检并写回 state.json
-python3 scripts/gate_check.py --project qms-iqc-workbench --stage 01_brd --update-state
+# 2) 初始化一个一人公司极速 MVP
+python3 scripts/init_project.py \
+  --slug invoice-snap --name "独立开发者发票助手" \
+  --pack indie-mvp --track lite --stop-at 05_app
 
-# 记录 PM 评审通过并推进至下一阶段
-python3 scripts/gate_check.py --project qms-iqc-workbench --stage 01_brd \
-  --record-decision approved --comment "商业范围与 KPI 确认通过"
+# 3) 从已有 PRD 文件中途切入，自动提取 rtm.csv 并直入原型阶段
+python3 scripts/import_project.py \
+  --slug crm-lead-hub --name "B2B 线索中心" \
+  --pack b2b-saas --track standard \
+  --from-file /path/to/existing_prd.md --as-stage 02_prd --start-at 03_prototype
 
-# 在任意阶段停靠并打包交付（生成 delivery_summary.md、index.html 索引页与 zip）
-python3 scripts/export_bundle.py --project qms-iqc-workbench --up-to 03_prototype
+# 4) 执行阶段门控自检并记录审批
+python3 scripts/gate_check.py --project ai-kb-copilot --stage 00_intake --update-state
+python3 scripts/gate_check.py --project ai-kb-copilot --stage 00_intake \
+  --record-decision approved --comment "范围确认通过"
 
-# 后续恢复一个已停靠的项目，继续往后推进
-python3 scripts/gate_check.py --project qms-iqc-workbench --set-stop-at 05_app
+# 5) 评估需求变更影响面并生成 CR 变更单
+python3 scripts/impact.py --project qms-iqc-workbench --ids FR-003 --create-cr "MRB特采增加二级会签"
+
+# 6) 阶段停靠打包 + 生成 Excel 工时报价表与 PPT 汇报大纲
+python3 scripts/export_bundle.py --project qms-iqc-workbench \
+  --up-to 03_prototype --with-estimate --day-rate 2000 --currency CNY
+
+# 7) 查看所有并行项目进度总览（并导出可视化 HTML 面板）
+python3 scripts/dashboard.py --html
 ```
 
 ---
 
 ## 内置示范案例（`projects/`）
 
-仓库自带两个完整的制造业 B 端示范项目，可直接参考各阶段产物质量与 RTM 追溯结构：
-
-| 项目目录 | 所属领域 | 停靠/完成阶段 | 包含产物 |
+| 项目目录 | 领域包 / 域 | 停靠/完成阶段 | 包含产物 |
 | :--- | :--- | :--- | :--- |
-| [`projects/qms-iqc-workbench/`](projects/qms-iqc-workbench/) | QMS（来料质检 IQC） | `05_app`（全链路完成） | Intake、BRD、PRD、高保真交互原型、测试用例与 UAT 清单、可运行全栈应用（含自动化测试与 `WALKTHROUGH.md`）、RTM 追溯矩阵 |
-| [`projects/oem-cop-system/`](projects/oem-cop-system/) | QMS（整车生产一致性 COP） | `03_prototype`（原型停靠） | Intake、BRD、PRD、高保真交互原型、RTM 追溯矩阵、`delivery_summary.md` |
+| [`projects/qms-iqc-workbench/`](projects/qms-iqc-workbench/) | `mfg-b2b` / QMS（来料质检 IQC） | `05_app`（全链路完成） | Intake、BRD、PRD、高保真交互原型、测试用例与 UAT 清单、可运行全栈应用（含自动化测试与 `WALKTHROUGH.md`）、RTM 追溯矩阵 |
+| [`projects/oem-cop-system/`](projects/oem-cop-system/) | `mfg-b2b` / QMS（整车生产一致性 COP） | `05_app`（全链路待终审） | Intake、BRD、PRD、高保真交互原型、测试用例与 UAT 清单、可运行三端全栈应用（含 E2E 自动化测试与 `WALKTHROUGH.md`）、RTM 追溯矩阵 |
 
-> 注：`projects/*/exports/` 下的打包产物已通过 `.gitignore` 忽略，如需导出离线门户与 zip 包，可随时运行 `python3 scripts/export_bundle.py --project <slug> --up-to <stage>` 一键重建。
+> 注：`projects/*/exports/` 下的打包产物已通过 `.gitignore` 忽略，可随时运行 `export_bundle.py` 一键重建。
 
 ---
 
 ## 开源协议
 
 本项目基于 [MIT License](LICENSE) 开源。
-

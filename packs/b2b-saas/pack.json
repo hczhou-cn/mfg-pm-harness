@@ -1,0 +1,46 @@
+{
+  "pack_id": "b2b-saas",
+  "name": "通用 B 端企业软件与 SaaS (General B2B SaaS)",
+  "description": "面向 CRM / OA / HR / 财务 / 供应链协同 / 数据看板与多租户商业化 SaaS 产品的工程交付规范。",
+  "default_domain": "SaaS",
+  "valid_domains": ["SaaS", "CRM", "OA", "HR", "Finance", "BI", "SupplyChain", "Operations", "General"],
+  "default_track": "standard",
+  "default_stack": "fastapi-react",
+  "principles_file": "packs/b2b-saas/principles.md",
+  "require_negative_testcases": true,
+  "require_mermaid_in_prd": true,
+  "stage_required_headings": {
+    "00_intake": [
+      ["背景", "场景"],
+      ["组织", "角色", "用户"],
+      ["痛点", "问题"],
+      ["目标", "范围", "边界"],
+      ["约束", "集成", "依赖"],
+      ["假设", "待确认"]
+    ],
+    "01_brd": [
+      ["摘要", "背景", "愿景"],
+      ["痛点", "现状"],
+      ["商业目标", "指标", "KPI", "ROI", "变现"],
+      ["范围", "边界"],
+      ["干系人", "组织", "角色"],
+      ["合规", "安全", "风险"],
+      ["里程碑", "上线", "规划"]
+    ],
+    "02_prd": [
+      ["概述", "定位", "总览"],
+      ["角色", "权限", "RBAC", "租户"],
+      ["流程", "状态机"],
+      ["功能需求"],
+      ["字段", "数据模型"],
+      ["异常", "边界", "容错"],
+      ["接口", "集成", "API", "Webhook"],
+      ["非功能", "安全", "性能", "审计"]
+    ]
+  },
+  "estimation_profile": {
+    "P0": {"design": 0.5, "dev": 2.0, "qa": 0.75},
+    "P1": {"design": 0.5, "dev": 1.25, "qa": 0.5},
+    "P2": {"design": 0.25, "dev": 0.75, "qa": 0.25}
+  }
+}

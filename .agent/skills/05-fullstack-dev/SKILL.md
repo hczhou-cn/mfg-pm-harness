@@ -1,25 +1,25 @@
 ---
 name: 05-fullstack-dev
 description: >-
-  Stage 05 of mfg-pm-harness. Use after 04_testcases is approved to implement
-  the runnable full-stack manufacturing B2B software product in 05_app/,
-  execute automated tests mapping to TC-XXX/FR-XXX, produce WALKTHROUGH.md,
-  and finalize rtm.csv and delivery bundle.
+  Stage 05 of Harness v2.0. Use after the prior active stage (04_testcases in
+  enterprise, or 03_prototype in lite/standard) is approved to implement the
+  runnable full-stack product in 05_app/ using the selected Stack Preset,
+  run automated tests, produce WALKTHROUGH.md, and finalize rtm.csv & bundle.
 ---
 
 # Stage 05 — 标准软件开发实现、测试与 Walkthrough 交付 (`05-fullstack-dev`)
 
-本阶段将前面经过门控审批的 `02_prd.md`、`03_prototype/` 与 `04_testcases/` 转化为**可本地一键运行、数据结构规范、经过自动化测试验证**的软件产品（位于 `projects/<slug>/05_app/`），并交付完整的 `WALKTHROUGH.md` 与最终归档包。
+本阶段将前面经过门控审批的需求、原型与用例转化为**可本地一键运行、数据结构规范、经过自动化测试验证**的软件产品（位于 `projects/<slug>/05_app/`），并交付完整的 `WALKTHROUGH.md` 与最终归档包。
 
 ## 触发前提与输入
-- 确认 `04_testcases` 已在 `state.json` 中审批通过（或 PM 明确授权进入研发阶段）。
-- 读取 `projects/<slug>/02_prd.md`、`projects/<slug>/rtm.csv`、`projects/<slug>/04_testcases/testcases.csv` 及 `03_prototype/` 视觉与交互参考。
+- 读取 `projects/<slug>/state.json` 确认前序激活阶段已审批通过（`enterprise` 为 `04_testcases`，`lite`/`standard` 为 `03_prototype`）。
+- 加载对应的领域规范 `packs/<pack>/principles.md` 与技术栈预设 `stacks/<stack>.md`（`python-sqlite` / `fastapi-react` / `nextjs-supabase`）。
+- 读取 `projects/<slug>/02_prd.md`（如有）或 `projects/<slug>/00_intake.md`、`projects/<slug>/rtm.csv`、`projects/<slug>/04_testcases/testcases.csv`（如有）及 `03_prototype/` 参考。
 
 ## 标准软件工程执行流程
 
 ### 1. 技术栈确认与架构设计（先规划再编码）
-- 检查本机已安装的运行时环境（如 Python 3 / Node.js / SQLite 等），优先选择**轻量、易本地启动、零复杂外部中间件依赖**且易于后续扩展到工厂私有化部署的栈（例如：FastAPI/Flask + SQLite + 现代前端，或 Node/Express/Next.js + SQLite），若 PM 指定了技术栈则严格遵循 PM 指定。
-- 在开始大规模编码前，先向 PM 简短确认技术栈与目录规划（或在 `05_app/ARCHITECTURE.md` 中落盘）：
+- 默认遵循 `state.json` 中 `stack` 字段对应的 `stacks/<stack>.md` 规范；若本机缺少目标运行时或 PM 要求更换栈，先向 PM 确认再落盘 `05_app/ARCHITECTURE.md`：
   - 数据模型与迁移脚本（严格对齐 PRD 第 5 节字段字典 + 审计日志表）
   - 后端分层（路由/API 契约、状态机与业务规则引擎 `RULE-XXX`、RBAC 鉴权与数据范围过滤、幂等拦截）
   - 前端页面（对齐 `03_prototype` 视觉风格与端侧模式，联调真实后端 API）

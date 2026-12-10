@@ -1,0 +1,46 @@
+{
+  "pack_id": "mfg-b2b",
+  "name": "制造业 B 端工业软件 (Manufacturing B2B)",
+  "description": "面向离散制造与流程制造的 MES / QMS / WMS / APS / EAM / PLM / SRM / IIoT / EHS 强合规工业软件交付规范。",
+  "default_domain": "MES",
+  "valid_domains": ["MES", "QMS", "WMS", "EAM", "APS", "PLM", "SRM", "IIoT", "EHS", "General"],
+  "default_track": "enterprise",
+  "default_stack": "python-sqlite",
+  "principles_file": "packs/mfg-b2b/principles.md",
+  "require_negative_testcases": true,
+  "require_mermaid_in_prd": true,
+  "stage_required_headings": {
+    "00_intake": [
+      ["背景", "场景"],
+      ["组织", "角色"],
+      ["痛点"],
+      ["目标", "范围", "边界"],
+      ["约束", "集成", "依赖"],
+      ["假设", "待确认"]
+    ],
+    "01_brd": [
+      ["摘要", "背景", "愿景"],
+      ["痛点", "现状"],
+      ["商业目标", "指标", "KPI", "ROI"],
+      ["范围", "边界"],
+      ["干系人", "组织"],
+      ["合规", "安全", "风险"],
+      ["里程碑", "上线", "规划"]
+    ],
+    "02_prd": [
+      ["概述", "定位", "总览"],
+      ["角色", "权限", "RBAC"],
+      ["流程", "状态机"],
+      ["功能需求"],
+      ["字段", "数据模型"],
+      ["异常", "逆向"],
+      ["接口", "集成", "API"],
+      ["非功能", "现场", "性能", "审计"]
+    ]
+  },
+  "estimation_profile": {
+    "P0": {"design": 0.5, "dev": 2.5, "qa": 1.0},
+    "P1": {"design": 0.5, "dev": 1.5, "qa": 0.5},
+    "P2": {"design": 0.25, "dev": 1.0, "qa": 0.25}
+  }
+}

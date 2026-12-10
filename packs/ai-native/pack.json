@@ -1,0 +1,46 @@
+{
+  "pack_id": "ai-native",
+  "name": "AI 原生应用与 Agent 产品 (AI-Native / Agent)",
+  "description": "面向 LLM Copilot、企业知识库 RAG、多步 Agent 工作流、智能质检/客服与 AI 工具产品的工程交付规范。",
+  "default_domain": "Agent",
+  "valid_domains": ["Agent", "RAG", "Copilot", "Workflow", "Analytics", "AI-Tool", "General"],
+  "default_track": "standard",
+  "default_stack": "nextjs-supabase",
+  "principles_file": "packs/ai-native/principles.md",
+  "require_negative_testcases": true,
+  "require_mermaid_in_prd": true,
+  "stage_required_headings": {
+    "00_intake": [
+      ["背景", "场景"],
+      ["角色", "用户"],
+      ["痛点", "问题"],
+      ["目标", "范围", "边界"],
+      ["约束", "模型", "依赖", "集成"],
+      ["假设", "待确认"]
+    ],
+    "01_brd": [
+      ["摘要", "背景", "愿景"],
+      ["痛点", "现状"],
+      ["商业目标", "指标", "KPI", "ROI", "评测"],
+      ["范围", "边界"],
+      ["干系人", "用户", "组织"],
+      ["合规", "安全", "风险", "隐私"],
+      ["里程碑", "上线", "规划"]
+    ],
+    "02_prd": [
+      ["概述", "定位", "总览"],
+      ["角色", "权限", "用户"],
+      ["流程", "状态机", "编排", "交互"],
+      ["功能需求"],
+      ["字段", "数据模型", "上下文", "知识"],
+      ["异常", "兜底", "幻觉", "接管", "边界"],
+      ["接口", "工具", "API", "模型"],
+      ["非功能", "评测", "成本", "延迟", "安全"]
+    ]
+  },
+  "estimation_profile": {
+    "P0": {"design": 0.5, "dev": 2.0, "qa": 1.0},
+    "P1": {"design": 0.5, "dev": 1.25, "qa": 0.5},
+    "P2": {"design": 0.25, "dev": 0.75, "qa": 0.25}
+  }
+}

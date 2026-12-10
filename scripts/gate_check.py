@@ -1,36 +1,31 @@
 #!/usr/bin/env python3
-"""Stage-Gate quality checker and state machine controller for mfg-pm-harness."""
+"""Stage-Gate quality checker and state machine controller for Harness v2.0 (Pack & Track aware)."""
+
+from __future__ import annotations
 
 import argparse
 import csv
 import json
 import re
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Set
 
-STAGE_ORDER = [
-    "00_intake",
-    "01_brd",
-    "02_prd",
-    "03_prototype",
-    "04_testcases",
-    "05_app",
-]
+from harness_core import (
+    PROJECTS_DIR,
+    RTM_REQUIRED_COLUMNS,
+    STAGE_IDS,
+    TRACKS,
+    extract_ids,
+    get_active_stages,
+    get_next_active_stage,
+    get_project_pack_id,
+    get_project_track,
+    load_pack,
+    now_iso,
+)
 
-RTM_REQUIRED_COLUMNS = [
-    "pain_id",
-    "br_id",
-    "fr_id",
-    "priority",
-    "fr_title",
-    "ui_id",
-    "tc_ids",
-    "code_module",
-    "verification_status",
-    "notes",
-]
+STAGE_ORDER = STAGE_IDS
 
 TESTCASE_REQUIRED_COLUMNS = [
     "tc_id",
@@ -46,37 +41,6 @@ TESTCASE_REQUIRED_COLUMNS = [
     "status",
 ]
 
-# Required heading keyword groups per markdown stage (at least one keyword per group must match a heading)
-STAGE_REQUIRED_HEADINGS = {
-    "00_intake": [
-        ["背景", "场景"],
-        ["组织", "角色"],
-        ["痛点"],
-        ["目标", "范围", "边界"],
-        ["约束", "集成", "依赖"],
-        ["假设", "待确认"],
-    ],
-    "01_brd": [
-        ["摘要", "背景", "愿景"],
-        ["痛点", "现状"],
-        ["商业目标", "指标", "KPI", "ROI"],
-        ["范围", "边界"],
-        ["干系人", "组织"],
-        ["合规", "安全", "风险"],
-        ["里程碑", "上线", "规划"],
-    ],
-    "02_prd": [
-        ["概述", "定位", "总览"],
-        ["角色", "权限", "RBAC"],
-        ["流程", "状态机"],
-        ["功能需求"],
-        ["字段", "数据模型"],
-        ["异常", "逆向"],
-        ["接口", "集成", "API"],
-        ["非功能", "现场", "性能", "审计"],
-    ],
-}
-
 BLOCKING_PLACEHOLDER_PATTERNS = [
     (r"\{\{[^}\n]+\}\}", "unresolved template placeholder {{...}}"),
     (r"\bTBD\b", "TBD marker"),
@@ -87,10 +51,6 @@ BLOCKING_PLACEHOLDER_PATTERNS = [
 ]
 
 ASSUMPTION_PATTERN = re.compile(r"\[(?:待确认|默认假设[^\]]*)\]")
-
-
-def now_iso() -> str:
-    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
 def bump_version(current: Optional[str], freeze: bool = False) -> str:
@@ -131,7 +91,6 @@ def check_placeholders(text: str, rel_label: str, errors: List[str], warnings: L
             in_code = not in_code
             continue
         for pat, desc in BLOCKING_PLACEHOLDER_PATTERNS:
-            # Always check {{...}} even inside mermaid/code blocks; check TODO/TBD outside code blocks
             if in_code and not pat.startswith(r"\{\{"):
                 continue
             if re.search(pat, line):
@@ -150,18 +109,15 @@ def check_placeholders(text: str, rel_label: str, errors: List[str], warnings: L
 
 
 def check_required_headings(
-    md_text: str, stage: str, rel_label: str, errors: List[str]
+    md_text: str, stage: str, rel_label: str, pack: dict, errors: List[str]
 ) -> None:
     headings = extract_headings(md_text)
-    for kw_group in STAGE_REQUIRED_HEADINGS.get(stage, []):
+    required_groups = pack.get("stage_required_headings", {}).get(stage, [])
+    for kw_group in required_groups:
         if not any(any(kw.lower() in h.lower() for kw in kw_group) for h in headings):
             errors.append(
-                f"{rel_label}: 缺少必填章节（需包含关键词之一: {' / '.join(kw_group)}）"
+                f"{rel_label}: 缺少必填章节（pack={pack['pack_id']}，需包含关键词之一: {' / '.join(kw_group)}）"
             )
-
-
-def extract_ids(text: str, prefix: str) -> Set[str]:
-    return set(re.findall(rf"\b{prefix}-\d+\b", text))
 
 
 def load_rtm(project_dir: Path, errors: List[str]) -> List[Dict[str, str]]:
@@ -178,26 +134,41 @@ def load_rtm(project_dir: Path, errors: List[str]) -> List[Dict[str, str]]:
         if missing_cols:
             errors.append(f"rtm.csv 缺少必填列: {', '.join(missing_cols)}")
             return []
-        return [{k: (v or "").strip() for k, v in row.items()} for row in reader if any((v or "").strip() for v in row.values())]
+        return [
+            {k: (v or "").strip() for k, v in row.items()}
+            for row in reader
+            if any((v or "").strip() for v in row.values())
+        ]
 
 
-def check_stage_00(project_dir: Path, errors: List[str], warnings: List[str], metrics: dict) -> None:
+def check_stage_00(
+    project_dir: Path, state: dict, pack: dict, errors: List[str], warnings: List[str], metrics: dict
+) -> None:
     p = project_dir / "00_intake.md"
     if not p.exists():
         errors.append("缺少 00_intake.md")
         return
     text = p.read_text(encoding="utf-8")
-    if len(text.strip()) < 150:
-        errors.append("00_intake.md 内容过短（<150 字符），请完善业务痛点采集。")
-    check_required_headings(text, "00_intake", "00_intake.md", errors)
+    min_len = 120 if get_project_track(state) == "lite" else 150
+    if len(text.strip()) < min_len:
+        errors.append(f"00_intake.md 内容过短（<{min_len} 字符），请完善业务痛点采集。")
+    check_required_headings(text, "00_intake", "00_intake.md", pack, errors)
     check_placeholders(text, "00_intake.md", errors, warnings)
     pains = sorted(extract_ids(text, "PAIN"))
     metrics["pain_count"] = len(pains)
     if not pains:
         errors.append("00_intake.md 未定义任何痛点编号（格式如 PAIN-01）。")
 
+    if get_project_track(state) == "lite":
+        frs = sorted(extract_ids(text, "FR"))
+        metrics["lite_fr_count"] = len(frs)
+        if not frs:
+            warnings.append("Lite 模式建议在 00_intake.md 中直接列出 P0 功能编号（FR-001...）并登记到 rtm.csv。")
 
-def check_stage_01(project_dir: Path, errors: List[str], warnings: List[str], metrics: dict) -> None:
+
+def check_stage_01(
+    project_dir: Path, state: dict, pack: dict, errors: List[str], warnings: List[str], metrics: dict
+) -> None:
     brd_path = project_dir / "01_brd.md"
     if not brd_path.exists():
         errors.append("缺少 01_brd.md")
@@ -205,7 +176,7 @@ def check_stage_01(project_dir: Path, errors: List[str], warnings: List[str], me
     brd_text = brd_path.read_text(encoding="utf-8")
     if len(brd_text.strip()) < 300:
         errors.append("01_brd.md 内容过短（<300 字符），不符合商业需求文档要求。")
-    check_required_headings(brd_text, "01_brd", "01_brd.md", errors)
+    check_required_headings(brd_text, "01_brd", "01_brd.md", pack, errors)
     check_placeholders(brd_text, "01_brd.md", errors, warnings)
 
     brs = sorted(extract_ids(brd_text, "BR"))
@@ -214,7 +185,7 @@ def check_stage_01(project_dir: Path, errors: List[str], warnings: List[str], me
         errors.append("01_brd.md 未定义任何商业需求编号（格式如 BR-01）。")
 
     intake_path = project_dir / "00_intake.md"
-    if intake_path.exists():
+    if intake_path.exists() and "00_intake" in get_active_stages(state):
         intake_pains = extract_ids(intake_path.read_text(encoding="utf-8"), "PAIN")
         brd_pains = extract_ids(brd_text, "PAIN")
         missing_pains = sorted(intake_pains - brd_pains)
@@ -227,13 +198,13 @@ def check_stage_01(project_dir: Path, errors: List[str], warnings: List[str], me
     rtm_brs = {r["br_id"] for r in rtm_rows if r.get("br_id")}
     missing_rtm_brs = sorted(set(brs) - rtm_brs)
     if missing_rtm_brs:
-        errors.append(
-            f"RTM 缺失: 01_brd.md 中的 {', '.join(missing_rtm_brs)} 未登记到 rtm.csv。"
-        )
+        errors.append(f"RTM 缺失: 01_brd.md 中的 {', '.join(missing_rtm_brs)} 未登记到 rtm.csv。")
     metrics["rtm_br_covered"] = len(set(brs) & rtm_brs)
 
 
-def check_stage_02(project_dir: Path, errors: List[str], warnings: List[str], metrics: dict) -> None:
+def check_stage_02(
+    project_dir: Path, state: dict, pack: dict, errors: List[str], warnings: List[str], metrics: dict
+) -> None:
     prd_path = project_dir / "02_prd.md"
     if not prd_path.exists():
         errors.append("缺少 02_prd.md")
@@ -241,7 +212,7 @@ def check_stage_02(project_dir: Path, errors: List[str], warnings: List[str], me
     prd_text = prd_path.read_text(encoding="utf-8")
     if len(prd_text.strip()) < 500:
         errors.append("02_prd.md 内容过短（<500 字符），不符合工程级 PRD 要求。")
-    check_required_headings(prd_text, "02_prd", "02_prd.md", errors)
+    check_required_headings(prd_text, "02_prd", "02_prd.md", pack, errors)
     check_placeholders(prd_text, "02_prd.md", errors, warnings)
 
     frs = sorted(extract_ids(prd_text, "FR"))
@@ -254,7 +225,10 @@ def check_stage_02(project_dir: Path, errors: List[str], warnings: List[str], me
         warnings.append("02_prd.md 未显式编号业务规则（建议使用 RULE-001 格式以利研发与测试追溯）。")
 
     if "```mermaid" not in prd_text:
-        errors.append("02_prd.md 缺少 Mermaid 业务流程图或状态机图（```mermaid）。")
+        if pack.get("require_mermaid_in_prd", True):
+            errors.append("02_prd.md 缺少 Mermaid 业务流程图或状态机图（```mermaid）。")
+        else:
+            warnings.append("建议在 02_prd.md 中补充 Mermaid 流程图或用户路径图。")
 
     rtm_rows = load_rtm(project_dir, errors)
     rtm_frs = {r["fr_id"] for r in rtm_rows if r.get("fr_id")}
@@ -262,8 +236,9 @@ def check_stage_02(project_dir: Path, errors: List[str], warnings: List[str], me
     if missing_rtm_frs:
         errors.append(f"RTM 缺失: 02_prd.md 中的 {', '.join(missing_rtm_frs)} 未登记到 rtm.csv。")
 
+    active = get_active_stages(state)
     brd_path = project_dir / "01_brd.md"
-    if brd_path.exists():
+    if "01_brd" in active and brd_path.exists():
         brd_brs = extract_ids(brd_path.read_text(encoding="utf-8"), "BR")
         covered_brs = {r["br_id"] for r in rtm_rows if r.get("br_id") and r.get("fr_id")}
         unmapped_brs = sorted(brd_brs - covered_brs)
@@ -274,9 +249,25 @@ def check_stage_02(project_dir: Path, errors: List[str], warnings: List[str], me
         metrics["br_to_fr_coverage"] = (
             f"{len(brd_brs & covered_brs)}/{len(brd_brs)}" if brd_brs else "0/0"
         )
+    elif "00_intake" in active and (project_dir / "00_intake.md").exists():
+        # Standard track (skipped BRD): verify PAIN -> FR closure directly
+        intake_pains = extract_ids((project_dir / "00_intake.md").read_text(encoding="utf-8"), "PAIN")
+        covered_pains = {
+            pid
+            for r in rtm_rows
+            if r.get("fr_id")
+            for pid in re.findall(r"PAIN-\d+", r.get("pain_id", ""))
+        } | extract_ids(prd_text, "PAIN")
+        missing_pains = sorted(intake_pains - covered_pains)
+        if missing_pains:
+            warnings.append(
+                f"跳过 BRD 模式下，00_intake.md 中的 {', '.join(missing_pains)} 尚未在 02_prd.md/rtm.csv 中关联。"
+            )
 
 
-def check_stage_03(project_dir: Path, errors: List[str], warnings: List[str], metrics: dict) -> None:
+def check_stage_03(
+    project_dir: Path, state: dict, pack: dict, errors: List[str], warnings: List[str], metrics: dict
+) -> None:
     proto_dir = project_dir / "03_prototype"
     index_path = proto_dir / "index.html"
     if not index_path.exists():
@@ -290,7 +281,6 @@ def check_stage_03(project_dir: Path, errors: List[str], warnings: List[str], me
         errors.append("03_prototype/index.html 缺少标准 <html> 或 <body> 结构。")
     check_placeholders(html_text, "03_prototype/index.html", errors, warnings)
 
-    # Check local relative asset references
     for attr_val in re.findall(r"""(?:src|href)\s*=\s*["']([^"']+)["']""", html_text):
         v = attr_val.strip()
         if not v or v.startswith(("#", "http://", "https://", "//", "data:", "mailto:", "javascript:", "${")):
@@ -315,6 +305,11 @@ def check_stage_03(project_dir: Path, errors: List[str], warnings: List[str], me
 
     rtm_rows = load_rtm(project_dir, errors)
     fr_rows = [r for r in rtm_rows if r.get("fr_id")]
+    if not fr_rows and get_project_track(state) == "lite":
+        warnings.append("Lite 模式尚未在 rtm.csv 中登记 FR-XXX 行，建议补充核心 MVP 功能与 UI-XXX 映射。")
+        metrics["fr_to_ui_coverage"] = "N/A(lite)"
+        return
+
     p0_missing_ui = [
         r["fr_id"]
         for r in fr_rows
@@ -337,7 +332,9 @@ def check_stage_03(project_dir: Path, errors: List[str], warnings: List[str], me
     metrics["fr_to_ui_coverage"] = f"{covered}/{len(fr_rows)}" if fr_rows else "0/0"
 
 
-def check_stage_04(project_dir: Path, errors: List[str], warnings: List[str], metrics: dict) -> None:
+def check_stage_04(
+    project_dir: Path, state: dict, pack: dict, errors: List[str], warnings: List[str], metrics: dict
+) -> None:
     tc_dir = project_dir / "04_testcases"
     md_path = tc_dir / "testcases.md"
     csv_path = tc_dir / "testcases.csv"
@@ -381,7 +378,11 @@ def check_stage_04(project_dir: Path, errors: List[str], warnings: List[str], me
 
     tc_by_fr: Dict[str, List[str]] = {}
     csv_tc_ids: Set[str] = set()
-    neg_keywords = ("异常", "逆向", "权限", "边界", "并发", "负向", "驳回", "反审核", "exception", "negative", "rbac", "security")
+    neg_keywords = (
+        "异常", "逆向", "权限", "边界", "并发", "负向", "驳回", "反审核",
+        "幻觉", "兜底", "超时", "限流", "越权",
+        "exception", "negative", "rbac", "security", "fallback", "edge",
+    )
     neg_count = 0
 
     for idx, row in enumerate(rows, start=2):
@@ -403,7 +404,12 @@ def check_stage_04(project_dir: Path, errors: List[str], warnings: List[str], me
 
     metrics["negative_tc_count"] = neg_count
     if neg_count == 0:
-        errors.append("testcases.csv 缺少异常/逆向/权限/边界类测试场景（制造业 B 端必测项）。")
+        if pack.get("require_negative_testcases", True):
+            errors.append(
+                f"testcases.csv 缺少异常/逆向/权限/边界类测试场景（pack={pack['pack_id']} 必测项）。"
+            )
+        else:
+            warnings.append("建议补充至少 1 条异常或边界类测试用例。")
 
     rtm_rows = load_rtm(project_dir, errors)
     fr_rows = [r for r in rtm_rows if r.get("fr_id")]
@@ -436,7 +442,9 @@ def check_stage_04(project_dir: Path, errors: List[str], warnings: List[str], me
     metrics["fr_to_tc_coverage"] = f"{covered}/{len(fr_rows)}" if fr_rows else "0/0"
 
 
-def check_stage_05(project_dir: Path, errors: List[str], warnings: List[str], metrics: dict) -> None:
+def check_stage_05(
+    project_dir: Path, state: dict, pack: dict, errors: List[str], warnings: List[str], metrics: dict
+) -> None:
     app_dir = project_dir / "05_app"
     if not app_dir.exists():
         errors.append("缺少 05_app/ 目录")
@@ -472,6 +480,11 @@ def check_stage_05(project_dir: Path, errors: List[str], warnings: List[str], me
 
     rtm_rows = load_rtm(project_dir, errors)
     fr_rows = [r for r in rtm_rows if r.get("fr_id")]
+    if not fr_rows and get_project_track(state) == "lite":
+        warnings.append("Lite 模式 rtm.csv 中暂无 FR-XXX 登记，建议回填实现模块与验证状态。")
+        metrics["fr_verified"] = "N/A(lite)"
+        return
+
     p0_missing_code = []
     p0_unverified = []
     for r in fr_rows:
@@ -506,11 +519,11 @@ CHECKERS = {
 }
 
 
-def run_stage_check(project_dir: Path, stage: str) -> dict:
+def run_stage_check(project_dir: Path, state: dict, pack: dict, stage: str) -> dict:
     errors: List[str] = []
     warnings: List[str] = []
     metrics: dict = {}
-    CHECKERS[stage](project_dir, errors, warnings, metrics)
+    CHECKERS[stage](project_dir, state, pack, errors, warnings, metrics)
     return {
         "stage": stage,
         "passed": len(errors) == 0,
@@ -532,6 +545,7 @@ def apply_decision(
     ts = now_iso()
     st_info = state["stages"][stage]
     cur_ver = st_info.get("version") or "v0.1"
+    active_stages = get_active_stages(state)
 
     if decision == "approved":
         last_gate = gate_result or st_info.get("gate_check")
@@ -553,32 +567,40 @@ def apply_decision(
             }
         )
 
-        idx = STAGE_ORDER.index(stage)
-        target_stop = state.get("target_stop_stage", "05_app")
+        next_stage = get_next_active_stage(state, stage)
+        target_stop = state.get("target_stop_stage", active_stages[-1])
+        cur_idx = STAGE_ORDER.index(stage)
         target_idx = STAGE_ORDER.index(target_stop) if target_stop in STAGE_ORDER else len(STAGE_ORDER) - 1
 
-        if stage == "05_app":
+        if next_stage is None:
             state["status"] = "completed"
-            msg = f"Stage {stage} ({frozen_ver}) APPROVED. Pipeline COMPLETED! Run export_bundle.py to generate final package."
-        elif idx >= target_idx:
+            msg = (
+                f"Stage {stage} ({frozen_ver}) APPROVED. Pipeline COMPLETED! "
+                f"Run export_bundle.py --project {state['project_slug']} --up-to {stage}"
+            )
+        elif cur_idx >= target_idx:
             state["status"] = "parked"
             msg = (
                 f"Stage {stage} ({frozen_ver}) APPROVED and reached target_stop_stage ({target_stop}). "
                 f"Project PARKED. Run: python3 scripts/export_bundle.py --project {state['project_slug']} --up-to {stage}"
             )
         else:
-            next_stage = STAGE_ORDER[idx + 1]
             state["current_stage"] = next_stage
             state["status"] = "in_progress"
             next_info = state["stages"][next_stage]
-            if next_info["status"] == "pending":
+            if next_info["status"] in ("pending", "skipped"):
                 next_info["status"] = "in_progress"
             if not next_info.get("version"):
                 next_info["version"] = "v0.1"
             msg = f"Stage {stage} ({frozen_ver}) APPROVED. Advanced current_stage -> {next_stage}."
 
         state["history"].append(
-            {"timestamp": ts, "event": "stage_approved", "stage": stage, "detail": f"{frozen_ver}: {comment or 'Approved'}"}
+            {
+                "timestamp": ts,
+                "event": "stage_approved",
+                "stage": stage,
+                "detail": f"{frozen_ver}: {comment or 'Approved'}",
+            }
         )
         state["updated_at"] = ts
         return msg
@@ -599,7 +621,12 @@ def apply_decision(
         state["current_stage"] = stage
         state["status"] = "in_progress"
         state["history"].append(
-            {"timestamp": ts, "event": "changes_requested", "stage": stage, "detail": f"{cur_ver}->{new_ver}: {comment}"}
+            {
+                "timestamp": ts,
+                "event": "changes_requested",
+                "stage": stage,
+                "detail": f"{cur_ver}->{new_ver}: {comment}",
+            }
         )
         state["updated_at"] = ts
         return f"Stage {stage} marked changes_requested. Version bumped {cur_ver} -> {new_ver}."
@@ -618,7 +645,12 @@ def apply_decision(
         state["target_stop_stage"] = stage
         state["status"] = "parked"
         state["history"].append(
-            {"timestamp": ts, "event": "project_parked", "stage": stage, "detail": comment or f"Parked at {stage}"}
+            {
+                "timestamp": ts,
+                "event": "project_parked",
+                "stage": stage,
+                "detail": comment or f"Parked at {stage}",
+            }
         )
         state["updated_at"] = ts
         return (
@@ -631,7 +663,7 @@ def apply_decision(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run Stage-Gate quality checks and update state.json for a project."
+        description="Run Stage-Gate quality checks and update state.json for a project (Harness v2.0)."
     )
     parser.add_argument("--project", required=True, help="Project slug under projects/")
     parser.add_argument(
@@ -663,6 +695,12 @@ def main() -> None:
         help="Update target_stop_stage in state.json (e.g., to resume a parked project)",
     )
     parser.add_argument(
+        "--set-track",
+        choices=list(TRACKS.keys()),
+        default=None,
+        help="Switch pipeline track (lite | standard | enterprise) and update active_stages",
+    )
+    parser.add_argument(
         "--rollback-to",
         choices=STAGE_ORDER,
         default=None,
@@ -671,15 +709,36 @@ def main() -> None:
     parser.add_argument("--json", action="store_true", help="Output result as JSON")
     args = parser.parse_args()
 
-    root_dir = Path(__file__).resolve().parent.parent
-    project_dir = root_dir / "projects" / args.project
+    project_dir = PROJECTS_DIR / args.project
     state_path = project_dir / "state.json"
 
     if not state_path.exists():
         sys.exit(f"[ERROR] Project state not found: {state_path}")
 
     state = json.loads(state_path.read_text(encoding="utf-8"))
+    pack = load_pack(get_project_pack_id(state))
     state_modified = False
+
+    if args.set_track:
+        old_track = get_project_track(state)
+        new_active = list(TRACKS[args.set_track]["stages"])
+        state["track"] = args.set_track
+        state["active_stages"] = new_active
+        for sid, sinfo in state["stages"].items():
+            if sid in new_active and sinfo.get("status") == "skipped":
+                sinfo["status"] = "pending"
+            elif sid not in new_active and sinfo.get("status") == "pending":
+                sinfo["status"] = "skipped"
+        state["history"].append(
+            {
+                "timestamp": now_iso(),
+                "event": "track_updated",
+                "stage": state["current_stage"],
+                "detail": f"track: {old_track} -> {args.set_track} ({', '.join(new_active)})",
+            }
+        )
+        state["updated_at"] = now_iso()
+        state_modified = True
 
     if args.set_stop_at:
         old_stop = state.get("target_stop_stage")
@@ -689,12 +748,13 @@ def main() -> None:
             new_idx = STAGE_ORDER.index(args.set_stop_at)
             if new_idx > cur_idx:
                 if state["stages"][state["current_stage"]]["status"] == "approved":
-                    next_stage = STAGE_ORDER[cur_idx + 1]
-                    state["current_stage"] = next_stage
-                    if state["stages"][next_stage]["status"] == "pending":
-                        state["stages"][next_stage]["status"] = "in_progress"
-                    if not state["stages"][next_stage].get("version"):
-                        state["stages"][next_stage]["version"] = "v0.1"
+                    next_stage = get_next_active_stage(state, state["current_stage"])
+                    if next_stage:
+                        state["current_stage"] = next_stage
+                        if state["stages"][next_stage]["status"] in ("pending", "skipped"):
+                            state["stages"][next_stage]["status"] = "in_progress"
+                        if not state["stages"][next_stage].get("version"):
+                            state["stages"][next_stage]["version"] = "v0.1"
                 state["status"] = "in_progress"
         state["history"].append(
             {
@@ -723,25 +783,27 @@ def main() -> None:
             }
         )
         state["updated_at"] = now_iso()
-        state_modified = True
         state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(
             f"[OK] Rolled back project '{args.project}' from {old_stage} -> {args.rollback_to} "
-            f"(version now {st_info['version']}). Check rtm.csv for downstream impact."
+            f"(version now {st_info['version']}). Run scripts/impact.py to check downstream impact."
         )
         return
 
     target_stage = args.stage or state["current_stage"]
+    active_stages = get_active_stages(state)
 
     if target_stage == "all":
         cur_idx = STAGE_ORDER.index(state["current_stage"])
-        stages_to_check = STAGE_ORDER[: cur_idx + 1]
+        stages_to_check = [s for s in active_stages if STAGE_ORDER.index(s) <= cur_idx]
     else:
         if target_stage not in STAGE_ORDER:
-            sys.exit(f"[ERROR] Invalid stage '{target_stage}'. Choose from: {', '.join(STAGE_ORDER)} or 'all'")
+            sys.exit(
+                f"[ERROR] Invalid stage '{target_stage}'. Choose from: {', '.join(STAGE_ORDER)} or 'all'"
+            )
         stages_to_check = [target_stage]
 
-    results = [run_stage_check(project_dir, st) for st in stages_to_check]
+    results = [run_stage_check(project_dir, state, pack, st) for st in stages_to_check]
     all_passed = all(r["passed"] for r in results)
 
     if args.update_state:
@@ -777,11 +839,16 @@ def main() -> None:
     if state_modified:
         state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    pack_id = get_project_pack_id(state)
+    track = get_project_track(state)
+
     if args.json:
         print(
             json.dumps(
                 {
                     "project": args.project,
+                    "pack": pack_id,
+                    "track": track,
                     "passed": all_passed,
                     "results": results,
                     "decision_message": decision_msg,
@@ -793,15 +860,13 @@ def main() -> None:
             )
         )
     else:
-        print("=" * 68)
+        print("=" * 72)
+        print(f"HARNESS GATE CHECK v2.0 | Project: {state['project_name']} ({args.project})")
         print(
-            f"MFG-PM-HARNESS GATE CHECK | Project: {state['project_name']} ({args.project})"
+            f"Pack: {pack_id} | Domain: {state['domain']} | Track: {track} | "
+            f"Current: {state['current_stage']} | Stop: {state['target_stop_stage']} | Status: {state['status']}"
         )
-        print(
-            f"Domain: {state['domain']} | Current: {state['current_stage']} | "
-            f"Target Stop: {state['target_stop_stage']} | Status: {state['status']}"
-        )
-        print("=" * 68)
+        print("=" * 72)
         for r in results:
             ver = state["stages"][r["stage"]].get("version") or "-"
             badge = "PASS" if r["passed"] else "FAIL"
@@ -821,7 +886,7 @@ def main() -> None:
                     print(f"    - [!] {w}")
         if decision_msg:
             print(f"\n[STATE] {decision_msg}")
-        print("=" * 68)
+        print("=" * 72)
 
     if not all_passed and not (args.record_decision and args.force_decision):
         sys.exit(1)

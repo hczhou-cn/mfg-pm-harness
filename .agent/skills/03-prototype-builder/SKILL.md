@@ -1,19 +1,18 @@
 ---
 name: 03-prototype-builder
 description: >-
-  Stage 03 of mfg-pm-harness. Use after 02_prd is approved to build a
-  high-fidelity, standalone interactive HTML/CSS/JS prototype in 03_prototype/
-  tailored for manufacturing B2B workflows, verify it in browser if available,
-  and map UI-XXX views in rtm.csv.
+  Stage 03 of Harness v2.0. Use after 02_prd (or 00_intake in lite track) is
+  approved to build a high-fidelity, standalone interactive HTML/CSS/JS prototype
+  in 03_prototype/ aligned with the project's Domain Pack, and map UI-XXX in rtm.csv.
 ---
 
 # Stage 03 — 高保真可交互原型构建 (`03-prototype-builder`)
 
-本阶段将 `02_prd.md` 转化为**高保真、真实可交互、零后端依赖**的 HTML 原型（位于 `projects/<slug>/03_prototype/`），可直接双击打开或在浏览器中预览，供 PM、车间主管、班组长与研发团队进行直观交互走查验收。
+本阶段将上游需求（`02_prd.md`，或在 `lite` 赛道下直接依据 `00_intake.md`）转化为**高保真、真实可交互、零后端依赖**的 HTML 原型（位于 `projects/<slug>/03_prototype/`），可直接双击打开或在浏览器中预览验收。
 
 ## 触发前提与输入
-- 确认 `02_prd` 已审批通过。
-- 读取 `projects/<slug>/02_prd.md`（重点：角色权限、状态机、功能清单 `FR-XXX`、字段字典、异常逆向流、端侧适配）与 `projects/<slug>/rtm.csv`。
+- 读取 `projects/<slug>/state.json` 确认前序激活阶段已审批通过，并按 `pack` 加载 `packs/<pack>/principles.md`（视觉风格按领域包适配：`mfg-b2b` 采用工业高对比度双端、`b2b-saas` 采用现代企业后台、`ai-native` 突出对话/引用/HITL 确认、`indie-mvp` 突出极简 Aha 路径与空状态引导）。
+- 读取 `projects/<slug>/02_prd.md`（如有）或 `projects/<slug>/00_intake.md` 与 `projects/<slug>/rtm.csv`。
 
 ## 制造业 B 端高保真原型设计规范
 

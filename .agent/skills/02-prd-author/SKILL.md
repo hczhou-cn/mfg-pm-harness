@@ -1,19 +1,18 @@
 ---
 name: 02-prd-author
 description: >-
-  Stage 02 of mfg-pm-harness. Use after 01_brd is approved to author a detailed,
-  engineering-ready manufacturing B2B PRD (02_prd.md) with Mermaid workflows,
-  state machines, RBAC matrix, field dictionary, exception/reversal flows, and
-  API integration contracts, and update rtm.csv.
+  Stage 02 of Harness v2.0. Use in standard/enterprise tracks after upstream
+  stage (01_brd or 00_intake) is approved to author an engineering-ready PRD
+  (02_prd.md) aligned with the project's Domain Pack, and update rtm.csv.
 ---
 
 # Stage 02 — 产品需求文档编写 (`02-prd-author`)
 
-本阶段面向研发架构师、前后端工程师、测试工程师与业务专家，将 `01_brd.md` 转化为可直接用于技术评审、估工、原型设计与编码开发的工程级 `02_prd.md`，并打通 `BR-XX -> FR-XXX` 追溯链路。
+本阶段面向研发架构师、前后端工程师、测试工程师与业务专家，将上游基线（`enterprise` 赛道为 `01_brd.md`，`standard` 赛道为 `00_intake.md`）转化为可直接用于技术评审、估工、原型设计与编码开发的工程级 `02_prd.md`，并打通 `PAIN/BR -> FR-XXX` 追溯链路。
 
 ## 触发前提与输入
-- 确认 `01_brd` 已在 `state.json` 中审批通过。
-- 读取 `projects/<slug>/01_brd.md`、`projects/<slug>/rtm.csv` 与 `templates/prd_template.md`。
+- 读取 `projects/<slug>/state.json` 确认前序激活阶段已审批通过，并按 `pack` 读取 `packs/<pack>/principles.md` 与 `packs/<pack>/pack.json` 中的必填章节规则。
+- 读取 `projects/<slug>/01_brd.md`（若已启用）或 `projects/<slug>/00_intake.md`、`projects/<slug>/rtm.csv` 与 `templates/prd_template.md`。
 
 ## 执行步骤
 

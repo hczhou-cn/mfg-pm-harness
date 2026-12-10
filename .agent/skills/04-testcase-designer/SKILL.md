@@ -1,18 +1,17 @@
 ---
 name: 04-testcase-designer
 description: >-
-  Stage 04 of mfg-pm-harness. Use after 03_prototype (or 02_prd if prototype
-  was skipped) is approved to design manufacturing B2B test cases (testcases.md
-  and testcases.csv) and factory UAT acceptance checklist (uat_checklist.md),
-  and update rtm.csv.
+  Stage 04 of Harness v2.0. Use in enterprise track after 03_prototype (or 02_prd)
+  is approved to design domain-aligned test cases (testcases.md, testcases.csv)
+  and UAT acceptance checklist (uat_checklist.md), and update rtm.csv.
 ---
 
 # Stage 04 — 测试用例与 UAT 验收清单设计 (`04-testcase-designer`)
 
-本阶段基于已确认的 `02_prd.md` 与 `03_prototype/`，输出面向 QA 团队的结构化测试用例（Markdown 可读版 + CSV 可直接导入禅道/Jira/TestRail/Excel）及面向工厂业务方签字的 UAT 现场验收清单，并打通 `FR-XXX -> TC-XXX` 追溯链路。
+本阶段基于已确认的 `02_prd.md` 与 `03_prototype/`，按所选 `packs/<pack>/principles.md` 输出面向 QA 团队的结构化测试用例（Markdown 可读版 + CSV 可导入禅道/Jira/TestRail/Excel）及业务方 UAT 验收清单，并打通 `FR-XXX -> TC-XXX` 追溯链路。
 
 ## 触发前提与输入
-- 确认 `03_prototype` 已审批通过（或 PM 明确跳过原型直接从 `02_prd` 进入本阶段）。
+- 读取 `projects/<slug>/state.json` 确认 `03_prototype`（或 `02_prd`）已审批通过，并加载对应 `packs/<pack>/principles.md`（如 `ai-native` 重点增加 Golden Eval 与幻觉/越权兜底用例，`b2b-saas` 重点增加多租户隔离用例，`mfg-b2b` 覆盖现场七大高风险场景）。
 - 读取 `projects/<slug>/02_prd.md`、`projects/<slug>/rtm.csv`、`projects/<slug>/03_prototype/README.md`（如有）及 `templates/testcase_template.csv`。
 
 ## 制造业 B 端测试设计方法论
